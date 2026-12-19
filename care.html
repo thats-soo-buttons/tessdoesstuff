@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="referrer" content="strict-origin" />
+<meta name="referrer" content="no-referrer" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://firestore.googleapis.com https://www.googleapis.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
 <meta name="theme-color" content="#F6F0E9" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Tess Pet Care" />
@@ -15,7 +16,7 @@
 <meta property="og:type" content="website" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
 <style>
   /* Colors are chosen to meet WCAG 2.1 AA contrast. Decorative colors are marked "decor". */
   :root {
@@ -138,8 +139,20 @@
   @media (max-width: 560px) { .steps-bar { grid-template-columns: 1fr; } }
 
   /* ---------- Calendar ---------- */
+  .svc-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 14px; }
+  .svc-btn {
+    border: 1.5px solid var(--border); background: var(--cream); color: var(--ink);
+    border-radius: 12px; padding: 9px 10px; font: 700 13.5px/1.25 'Quicksand', sans-serif;
+    cursor: pointer; min-height: 48px; text-align: center; transition: background .15s, border-color .15s;
+  }
+  .svc-btn small { display: block; font-weight: 600; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .svc-btn:hover { border-color: var(--blue); background: var(--blue-soft); }
+  .svc-btn[aria-pressed="true"] { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .svc-btn[aria-pressed="true"] small { color: #E4F0FB; }
+  @media (max-width: 560px) { .svc-bar { grid-template-columns: 1fr; } }
+
   .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
-  .cal-head button { border: 1px solid var(--border); background: var(--cream); color: var(--ink); border-radius: 10px; padding: 8px 13px; font: 700 14px 'Quicksand', sans-serif; cursor: pointer; min-height: 40px; }
+  .cal-head button { border: 1px solid var(--border); background: var(--cream); color: var(--ink); border-radius: 10px; padding: 8px 13px; font: 700 14px 'Quicksand', sans-serif; cursor: pointer; min-height: 44px; }
   .cal-title { font-weight: 700; font-size: 18px; color: var(--blue); margin: 0; }
   .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
   .dow { text-align: center; font-size: 12.5px; font-weight: 700; color: var(--muted); padding: 4px 0; }
@@ -148,19 +161,41 @@
     background: #fff; color: var(--ink); font: 700 15px 'Quicksand', sans-serif; cursor: pointer;
     display: flex; align-items: center; justify-content: center; padding: 0; min-width: 0;
   }
-  .day:hover:not([aria-disabled="true"]) { border-color: var(--blue); background: var(--blue-soft); }
+  .day:hover:not(.past) { border-color: var(--blue); background: var(--blue-soft); }
   .day.empty { border: none; background: transparent; cursor: default; }
   .day.past { background: #EFE8DF; color: #6E675F; cursor: not-allowed; }
-  .day.booked { background: var(--booked-bg); color: var(--booked); border-color: #E2A79E; cursor: not-allowed; text-decoration: line-through; }
-  .day.held { background: var(--held-bg); color: var(--held); border: 2px dashed #D9A350; cursor: not-allowed; }
-  .day.selected { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .day.booked { background: var(--booked-bg); color: var(--booked); border-color: #E2A79E; text-decoration: line-through; }
+  .day.held { background: #E9E5DF; color: #4E4A44; border: 2px dashed #928A7F; }
+  .day.selected { background: var(--blue); color: #fff; border-color: var(--blue); text-decoration: none; }
   .day.in-range { background: var(--blue-soft); color: var(--blue-dark); border-color: #8DB8DA; }
+  .day.inspected { box-shadow: 0 0 0 2.5px var(--blue-dark); }
+  .day.partial::after {
+    content: ""; position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
+    width: 6px; height: 6px; border-radius: 50%; background: #A12B20;
+  }
+  .day.partial.partial-held-only::after { background: #6D665C; }
+  .day.selected.partial::after { background: #fff; }
   .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; font-size: 13.5px; color: var(--muted); padding: 0; list-style: none; }
   .key { display: inline-block; width: 16px; height: 16px; border-radius: 4px; margin-right: 6px; vertical-align: -3px; border: 1px solid #BFB3A5; background: #fff; }
   .key.sel { background: var(--blue); border-color: var(--blue); }
-  .key.held { background: var(--held-bg); border: 2px dashed #D9A350; }
+  .key.held { background: #E9E5DF; border: 2px dashed #928A7F; }
   .key.booked { background: var(--booked-bg); border-color: #E2A79E; position: relative; }
   .key.booked::after { content: ""; position: absolute; left: 2px; right: 2px; top: 6px; border-top: 2px solid var(--booked); }
+  .key.partial-dot { border-radius: 50%; width: 10px; height: 10px; background: #A12B20; border: none; vertical-align: -1px; }
+
+  .day-schedule-box {
+    margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+    background: #FDFBF7; border: 1px solid var(--border); font-size: 14px;
+  }
+  .day-schedule-box strong.ds-title { display: block; color: var(--blue-dark); font-size: 15px; margin-bottom: 6px; }
+  .slot-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .slot-pill {
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
+    font-size: 13px; font-weight: 700;
+  }
+  .slot-pill.booked { background: var(--booked-bg); color: var(--booked); border: 1px solid #E2A79E; }
+  .slot-pill.held { background: #E9E5DF; color: #4E4A44; border: 1.5px dashed #928A7F; }
+  .slot-pill.open { background: var(--ok-bg); color: var(--ok); border: 1px solid #A9D5BB; }
 
   /* ---------- Forms ---------- */
   label, .label { display: block; font-size: 14px; font-weight: 700; margin: 12px 0 4px; color: var(--ink); }
@@ -287,6 +322,110 @@
   .gazette-photos figcaption { font-size: 12.5px; color: #544A3D; margin-top: 4px; text-align: center; }
   .gazette-signoff { margin-top: 16px; padding-top: 12px; border-top: 1px solid #CFC3AE; font-family: 'Caveat', cursive; font-size: 26px; color: #2B241C; }
 
+  /* Sticky Note Fun Facts */
+  .sticky-note {
+    position: relative; margin: 12px auto 6px; padding: 20px 18px 16px;
+    border-radius: 3px; max-width: 440px; width: 100%;
+    box-shadow: 0 7px 16px rgba(55, 42, 18, 0.14);
+    transform: rotate(-1.1deg);
+  }
+  .sticky-note.tilt-r { transform: rotate(1.1deg); }
+  .sticky-tape {
+    position: absolute; top: -11px; left: 50%; transform: translateX(-50%) rotate(1.5deg);
+    width: 78px; height: 22px; background: rgba(255, 253, 242, 0.74);
+    border: 1px solid rgba(110, 92, 50, 0.22); border-radius: 2px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+  .sticky-yellow { background: #FFF4A3; border: 1px solid #E5CC5A; color: #3A2D0C; }
+  .sticky-pink { background: #FFDCE7; border: 1px solid #E8A6BC; color: #47182B; }
+  .sticky-mint { background: #D7F5E3; border: 1px solid #8FD5AF; color: #143A26; }
+  .sticky-blue { background: #D7ECFF; border: 1px solid #93C4ED; color: #13324D; }
+  .sticky-head { font-size: 12px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; opacity: .76; margin-bottom: 6px; }
+  .sticky-body { margin: 0; font-family: 'Caveat', 'Patrick Hand', cursive; font-size: 25px; line-height: 1.25; white-space: pre-wrap; }
+  .sticky-polaroid { margin: 10px 0 8px; background: #fff; padding: 6px 6px 10px; border-radius: 3px; box-shadow: 0 2px 6px rgba(0,0,0,.1); }
+  .sticky-polaroid img { width: 100%; max-height: 260px; object-fit: cover; display: block; border-radius: 2px; }
+  .sticky-polaroid figcaption { margin-top: 5px; font-family: 'Caveat', cursive; font-size: 19px; color: #3D352B; text-align: center; }
+
+  /* Prescription Pad (Rx) Medication & Behavior Slip */
+  .rx-pad {
+    background: #FCFDFC; border: 1.5px solid #1A5E52; border-radius: 10px;
+    overflow: hidden; box-shadow: 0 4px 12px rgba(20, 68, 58, 0.1);
+    width: 100%; max-width: 520px; color: #172622;
+  }
+  .rx-head {
+    background: #1A5E52; color: #fff; padding: 9px 14px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+  }
+  .rx-head-title { font-size: 11.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+  .rx-head-sub { font-size: 12px; opacity: .88; }
+  .rx-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .rx-top { display: flex; gap: 14px; align-items: flex-start; }
+  .rx-symbol { font-family: Georgia, 'Times New Roman', serif; font-size: 40px; font-weight: 900; line-height: .95; color: #1A5E52; flex: none; }
+  .rx-fields { flex: 1; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+  .rx-row { border-bottom: 1px dashed rgba(26, 94, 82, 0.3); padding-bottom: 5px; }
+  .rx-label { display: block; font-size: 11px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; color: #1A5E52; }
+  .rx-val { font-size: 15.5px; font-weight: 700; color: #172622; }
+  .rx-notes { background: #E7F3F0; border-radius: 8px; padding: 9px 11px; font-size: 14.5px; line-height: 1.45; white-space: pre-wrap; }
+  .rx-notes strong { display: block; font-size: 11px; letter-spacing: .7px; text-transform: uppercase; color: #1A5E52; margin-bottom: 3px; }
+  .rx-foot {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+    padding-top: 8px; border-top: 1px solid rgba(26, 94, 82, 0.22); font-size: 12.5px;
+  }
+  .rx-verified { font-weight: 800; color: #1A5E52; }
+  .rx-sig { font-family: Georgia, 'Times New Roman', serif; font-style: italic; color: #364B45; }
+
+  .gazette-stickies { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin: 16px 0; }
+  .gazette-rx-box { margin: 18px 0; padding: 14px 16px; background: #F2F8F6; border: 1.5px solid #1A5E52; border-radius: 8px; }
+  .gazette-rx-box h5 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #1A5E52; }
+  .gazette-rx-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .gazette-rx-list li { background: #fff; border-left: 3px solid #1A5E52; border-radius: 4px; padding: 8px 10px; font-size: 14px; }
+
+  /* ---------- Quick 4-Point Good to Know Pop-Up Modal ---------- */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(28, 24, 18, 0.58);
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  .modal-card {
+    background: #FFFDF8; border: 2px solid var(--border); border-radius: 18px;
+    max-width: 560px; width: 100%; max-height: 88vh; overflow-y: auto;
+    box-shadow: 0 18px 44px rgba(24, 20, 14, 0.28);
+    display: flex; flex-direction: column;
+  }
+  .modal-head {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+    padding: 18px 20px 12px; border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; background: #FFFDF8; z-index: 2;
+  }
+  .modal-head h3 { margin: 0; font-size: 22px; color: var(--blue); }
+  .modal-close {
+    min-width: 44px; min-height: 44px; border-radius: 12px; border: 1.5px solid var(--border);
+    background: #fff; color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+  }
+  .modal-close:hover { background: var(--sky-soft); border-color: var(--blue); }
+  .modal-body { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .gtk-recap {
+    background: var(--sky-soft); border: 1px solid #C5DAF2; border-radius: 12px;
+    padding: 10px 13px; font-size: 14px; line-height: 1.45; color: #193A63;
+  }
+  .gtk-item {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+  }
+  .gtk-num {
+    width: 28px; height: 28px; border-radius: 50%; flex: none;
+    background: var(--blue); color: #fff; font-weight: 800; font-size: 14px;
+    display: inline-flex; align-items: center; justify-content: center; margin-top: 2px;
+  }
+  .gtk-item h4 { margin: 0 0 4px; font-size: 16px; color: var(--ink); }
+  .gtk-item p { margin: 0; font-size: 14.5px; line-height: 1.52; color: #3D362E; }
+  .modal-foot {
+    padding: 12px 20px 18px; border-top: 1px solid var(--border);
+    position: sticky; bottom: 0; background: #FFFDF8;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   }
@@ -296,7 +435,6 @@
     .card { box-shadow: none; }
     body.printing-gazette #noBookingCard,
     body.printing-gazette #activeBookingCard,
-    body.printing-gazette #intakeCard,
     body.printing-gazette #diaryLoginCard,
     body.printing-gazette .diary-header,
     body.printing-gazette .diary-mode-bar,
@@ -359,26 +497,24 @@
     <ol class="grid-4" style="list-style:none;padding:0;margin:0;">
       <li class="step"><strong>1. Pick your dates</strong>Tap open dates on my calendar and request a free in-home Meet &amp; Greet. Your dates are held for <span class="js-holdDays">7</span> days.</li>
       <li class="step"><strong>2. We meet at your home</strong>Your pets meet me in their own space, and we walk through feeding, meds, keys and routines.</li>
-      <li class="step"><strong>3. Book &amp; deposit</strong>Tap <em>Book Me!</em>, fill out your pet care card, and send the <span class="js-depositPct">50</span>% deposit to lock in your dates.</li>
+      <li class="step"><strong>3. Book &amp; deposit</strong>Tap <em>Book Me!</em> and send the <span class="js-depositPct">50</span>% deposit to lock in your dates. Private care details stay safely on Tess's phone from our Meet &amp; Greet.</li>
       <li class="step"><strong>4. Enjoy your trip</strong>I move in, keep the routine, and send daily photos and updates.</li>
     </ol>
 
     <h2 class="section-title" id="policies">Booking &amp; cancellation policy</h2>
     <div class="card">
-      <p class="sub">Because I live in your home for your whole trip, I turn down other families for those dates. This policy keeps things fair for both of us.</p>
+      <p class="sub">Because I live in your home for your whole trip, I turn down other families for those dates. Here is the quick version that keeps things fair for both of us:</p>
       <ul class="policy-list">
-        <li><strong>Your dates are confirmed</strong> once your <span class="js-depositPct">50</span>% deposit is received (Cash, Zelle, or Cash App). The balance is due on the last day of your stay.</li>
-        <li><strong>Cancel 14 or more days before your stay:</strong> your deposit is refunded in full, or kept as credit toward a future stay, whichever you prefer.</li>
-        <li><strong>Cancel less than 14 days before, including same day or a no-show:</strong> I keep your deposit (<span class="js-depositPct">50</span>% of the booking). Nothing more is owed.</li>
-        <li><strong>Stays longer than 7 nights:</strong> for a late cancellation, the most I keep is <span class="js-depositPct">50</span>% of the first 7 nights. The rest of your deposit is refunded.</li>
-        <li><strong>Holiday stays</strong> (<span class="js-holidayNames"></span>): the deposit is non-refundable once paid. Nothing more is owed if you cancel before the stay starts.</li>
-        <li><strong>Coming home early</strong> or shortening a stay: the full booked amount is still due. Extensions depend on my availability, at current rates.</li>
-        <li><strong>Meet &amp; Greet holds</strong> last <span class="js-holdDays">7</span> days. If you haven't tapped <em>Book Me!</em> by then, the dates go back on my calendar.</li>
-        <li><strong>If I ever have to cancel,</strong> you get a full refund of everything you've paid, and I'll help you find backup care.</li>
-        <li><strong>True emergencies</strong> (hospitalization, a death in the family, an evacuation order) are reviewed with care, and I may offer credit toward a future stay.</li>
-        <li><strong>Rover bookings</strong> follow Rover's cancellation policy, not this one.</li>
+        <li><strong>Deposit &amp; balance:</strong> your dates are locked in once I receive your <span class="js-depositPct">50</span>% deposit (Cash, Zelle, or Cash App). The rest is due on the last day of your stay. Meet &amp; Greet holds last <span class="js-holdDays">7</span> days.</li>
+        <li><strong>Local stays (Baton Rouge area):</strong> cancel <strong>14+ days ahead</strong> for a full deposit refund or future stay credit. Cancel within 14 days (or no-show) and I keep the <span class="js-depositPct">50</span>% deposit (capped at <span class="js-depositPct">50</span>% of the first 7 nights on stays over a week). Nothing else is owed.</li>
+        <li><strong>Holiday stays</strong> (<span class="js-holidayNames"></span>): your <span class="js-depositPct">50</span>% deposit is <strong>non-refundable</strong> once paid. Nothing else is owed if you cancel before the stay starts.</li>
+        <li><strong>Out-of-area &amp; travel sits (anywhere!):</strong> I'm happy to travel for sits when you cover travel costs. Cancel <strong>30+ days ahead</strong> for a sitting-deposit refund (flights or tickets already booked are non-refundable).</li>
+        <li><strong>True emergencies (both ways):</strong> for genuine crises like hospitalization, a death in the immediate family, sudden pet loss, or a mandatory evacuation, reach out right away — I handle these with care (future stay credit or refund, excluding non-refundable flights already booked). If I ever have an emergency, I'll help arrange backup care and refund 100% of any days I can't cover.</li>
       </ul>
-      <p class="sub" style="margin-top:10px;">We'll sign a short service agreement at our Meet &amp; Greet confirming these terms, your emergency contact, and vet authorization.</p>
+      <div style="margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+        <button type="button" class="btn btn-soft" data-open-policy="true" style="width:auto;margin:0;">Read the 4-point Good to Know pop-up</button>
+        <span class="sub" style="margin:0;font-size:13.5px;">Rover bookings follow Rover's policy.</span>
+      </div>
     </div>
 
     <h2 class="section-title">A sample day</h2>
@@ -441,11 +577,10 @@
     <h2 class="section-title" id="privacy">Privacy</h2>
     <div class="card">
       <ul>
-        <li><strong>What I collect:</strong> your contact details, home address, trip dates, and your pets' care information (feeding, meds, vet, routines, photos).</li>
-        <li><strong>Why:</strong> only to schedule and care for your pets and home. I never sell or share it, except with your vet or emergency contact if your pets need care.</li>
-        <li><strong>Who can see it:</strong> only me. The public calendar shows open and booked dates, never names or addresses.</li>
-        <li><strong>How long:</strong> I delete booking details 12 months after your last stay, or sooner if you ask. Email <a class="js-email" href="mailto:contact@tessdevillier.com">contact@tessdevillier.com</a>.</li>
-        <li><strong>Please don't type door or alarm codes</strong> into this site. Share them with me in person or by phone.</li>
+        <li><strong>Privacy-first website:</strong> this public site only collects general inquiry info (your name, email/phone, general neighborhood, a quick pet overview, and trip dates).</li>
+        <li><strong>Sensitive details stay off the website:</strong> your exact street address, door/alarm/Wi-Fi codes, vet and 24/7 emergency vet info, neighbor/keyholder contacts, medication routines, and training notes are <strong>never</strong> collected online — Tess records them privately on her secured phone during your in-person Meet &amp; Greet.</li>
+        <li><strong>Who can see it:</strong> only Tess. The public calendar shows open, pending, and booked windows — never client names, addresses, or private details.</li>
+        <li><strong>Why &amp; how long:</strong> only to schedule and care for your pets and home. I never sell or share your info (except with your vet or emergency contact if your pets need care), and I delete booking records upon request. Email <a class="js-email" href="mailto:contact@tessdevillier.com">contact@tessdevillier.com</a>.</li>
       </ul>
     </div>
 
@@ -462,14 +597,19 @@
     <ol class="steps-bar">
       <li class="step-chip" id="stepChip1"><strong>1. Pick dates</strong>Choose open days</li>
       <li class="step-chip" id="stepChip2"><strong>2. Meet &amp; Greet</strong>Free intro at your home holds your dates</li>
-      <li class="step-chip" id="stepChip3"><strong>3. Book &amp; pet card</strong>Tap Book Me! after we meet</li>
+      <li class="step-chip" id="stepChip3"><strong>3. Confirm stay</strong>Tap Book Me! after we meet</li>
     </ol>
 
     <div class="grid-2">
       <div>
         <div class="card">
-          <h3>Availability</h3>
-          <p class="sub">Tap the day you leave, then the day you come home. Dates marked "held" are reserved while another family finishes their Meet &amp; Greet.</p>
+          <h3>Live availability</h3>
+          <p class="sub" id="calInstructions">Choose what kind of care you need, then tap your dates. Tap any day to see open and unavailable hours.</p>
+          <div class="svc-bar" role="group" aria-label="Care type">
+            <button type="button" class="svc-btn" data-svc="OVERNIGHT" aria-pressed="true">Overnight staycation<small>Full days · 2+ nights</small></button>
+            <button type="button" class="svc-btn" data-svc="DAY_CARE" aria-pressed="false">Day care<small>4+ hour time slot</small></button>
+            <button type="button" class="svc-btn" data-svc="DROP_IN" aria-pressed="false">Drop-in / potty break<small>1-hour time slot</small></button>
+          </div>
           <div class="cal-head">
             <button type="button" id="prevMonth">← Prev month</button>
             <h4 class="cal-title" id="monthLabel" aria-live="polite">Loading…</h4>
@@ -478,19 +618,16 @@
           <div class="cal-grid" id="calGrid" role="group" aria-labelledby="monthLabel"></div>
           <ul class="legend" aria-label="Calendar key">
             <li><span class="key"></span>Open</li>
-            <li><span class="key sel"></span>Your dates</li>
-            <li><span class="key held"></span>Held (temp Meet &amp; Greet)</li>
-            <li><span class="key booked"></span>Booked (staycation)</li>
+            <li><span class="key sel"></span>Your pick</li>
+            <li><span class="key held"></span>Pending (temp hold)</li>
+            <li><span class="key booked"></span>Booked (full day)</li>
+            <li><span class="key partial-dot"></span>Has timed slots</li>
           </ul>
+          <div id="dayScheduleBox" class="day-schedule-box" aria-live="polite">Tap any day on the calendar to see unavailable time slots.</div>
           <div class="callout peach" style="margin-top:12px;">
-            <strong>Just need midday potty breaks or drop-in visits?</strong> Some staycation clients are happy for me to step out briefly for day visits with other pets. If a date is marked <strong>Booked</strong> or <strong>Held</strong> and you only need potty breaks or drop-ins, please <a class="js-phone" href="tel:+12252834458">(225) 283-4458</a> or <a class="js-email" href="mailto:contact@tessdevillier.com">email me</a> to inquire!
+            <strong>Just need midday potty breaks or drop-in visits?</strong> Some staycation clients are happy for me to step out briefly for day visits with other pets. If a date is marked <strong>Booked</strong> or <strong>Pending</strong> and you only need potty breaks or drop-ins, select <strong>Drop-in / potty break</strong> above or <a class="js-phone" href="tel:+12252834458">(225) 283-4458</a> / <a class="js-email" href="mailto:contact@tessdevillier.com">email me</a> to inquire!
           </div>
           <div id="syncStatus" class="callout" role="status">Loading my live calendar…</div>
-          <details style="margin-top:10px;border:1px solid var(--border);border-radius:12px;padding:8px 12px;background:#FDFBF7;">
-            <summary style="cursor:pointer;font-weight:700;font-size:14px;color:var(--ink);">View Tess's Google Calendar schedule</summary>
-            <p class="sub" style="margin:6px 0 8px;font-size:13px;">Synced with Tess's app and Google Calendar (Central Time). <a href="https://calendar.google.com/calendar/embed?src=61743e14f146796d7d16275ace803f54bbe7f0f2c0e71e5a53174b2142d12e7f%40group.calendar.google.com&amp;ctz=America%2FChicago" target="_blank" rel="noopener">Open in Google Calendar ↗</a></p>
-            <iframe title="Tess Pet Sitting Google Calendar" loading="lazy" src="https://calendar.google.com/calendar/embed?src=61743e14f146796d7d16275ace803f54bbe7f0f2c0e71e5a53174b2142d12e7f%40group.calendar.google.com&amp;ctz=America%2FChicago&amp;showTitle=0&amp;showPrint=0&amp;showTabs=0&amp;showCalendars=0" style="border:0;width:100%;height:360px;border-radius:8px;background:#fff;"></iframe>
-          </details>
         </div>
 
         <div class="card">
@@ -534,12 +671,30 @@
 
       <div class="card">
         <h3>Request a free in-home Meet &amp; Greet</h3>
-        <div class="callout peach" style="margin:6px 0 12px;">
-          Because this is a live-in stay, we meet <strong>at your home with your pets</strong>. They get comfortable with me in their own space, we go over feeding, meds and routines, and we make sure it's a good fit. Your dates are held for <strong><span class="js-holdDays">7</span> days</strong> while we meet.
+        <div class="callout peach" style="margin:6px 0 10px;">
+          Because this is a live-in stay, we meet <strong>at your home with your pets</strong>. They get comfortable with me in their own space, we walk through routines together, and we make sure it's a great fit. Your dates are held for <strong><span class="js-holdDays">7</span> days</strong> while we meet.
+        </div>
+        <div class="callout ok" style="margin:0 0 12px;font-size:14px;">
+          <strong>Your privacy comes first:</strong> please only enter general inquiry info here. Don't type your street address, door/alarm codes, vet details, emergency contacts, or medication schedules on the website — Tess enters all private details directly into her secured app during your Meet &amp; Greet.
         </div>
 
         <form id="meetGreetForm" novalidate>
           <div class="callout" id="selectedRangeBox" aria-live="polite">First, tap your dates on the calendar.</div>
+
+          <div id="timedSlotControls" class="hidden" style="margin-top:10px;padding:12px;border-radius:12px;background:#FDFBF7;border:1px solid var(--border);">
+            <div class="row2">
+              <div>
+                <label for="slotStartSelect" style="margin-top:0;">Visit start time <span class="req" aria-hidden="true">*</span></label>
+                <select id="slotStartSelect"></select>
+              </div>
+              <div>
+                <label for="slotDurSelect" style="margin-top:0;">Duration <span class="req" aria-hidden="true">*</span></label>
+                <select id="slotDurSelect"></select>
+              </div>
+            </div>
+            <div id="slotConflictWarn" class="callout warn hidden" style="margin-top:8px;" role="alert"></div>
+          </div>
+
           <p class="sub" style="margin:10px 0 0;font-size:13.5px;"><span class="req" aria-hidden="true">*</span> means required</p>
 
           <label for="mgName">Your name <span class="req" aria-hidden="true">*</span></label>
@@ -556,12 +711,12 @@
             </div>
           </div>
 
-          <label for="mgAddress">Home address or neighborhood (for the Meet &amp; Greet) <span class="req" aria-hidden="true">*</span></label>
-          <input id="mgAddress" name="address" required maxlength="280" autocomplete="street-address" aria-describedby="mgAddressHint" />
-          <p class="sub" id="mgAddressHint" style="font-size:13.5px;margin:4px 0 0;">Baton Rouge area. Farther away? Add it in the notes and I'll quote travel.</p>
+          <label for="mgAddress">General neighborhood or area (no street address needed) <span class="req" aria-hidden="true">*</span></label>
+          <input id="mgAddress" name="area" required maxlength="120" autocomplete="off" placeholder="e.g., Mid City, LSU area, Prairieville" aria-describedby="mgAddressHint" />
+          <p class="sub" id="mgAddressHint" style="font-size:13.5px;margin:4px 0 0;">Just your general area so I can check drive time — save your exact street address for when we confirm our Meet &amp; Greet.</p>
 
-          <label for="mgPets">Your pets (names, types, ages) <span class="req" aria-hidden="true">*</span></label>
-          <input id="mgPets" name="pets" required maxlength="300" placeholder="Ellie (10 yr Dachshund) and Mochi (tabby cat)" />
+          <label for="mgPets">General pet overview (count &amp; types) <span class="req" aria-hidden="true">*</span></label>
+          <input id="mgPets" name="pets" required maxlength="300" placeholder="e.g., 2 dogs and 1 senior cat" />
 
           <div class="row2">
             <div>
@@ -569,17 +724,23 @@
               <input id="mgDate" type="date" required />
             </div>
             <div>
-              <label for="mgTime">Time <span class="req" aria-hidden="true">*</span></label>
+              <label for="mgTime">Time (1-hour visit) <span class="req" aria-hidden="true">*</span></label>
               <input id="mgTime" type="time" required value="16:00" />
             </div>
           </div>
+          <div id="mgSlotWarn" class="callout warn hidden" style="margin-top:8px;" role="alert"></div>
 
-          <label for="mgNotes">Anything helpful to know before I visit?</label>
-          <textarea id="mgNotes" rows="3" maxlength="1800" placeholder="Parking, shy pups, allergies, best way to reach you…"></textarea>
+          <label for="mgNotes">General notes (best time to call, shy pets, etc.)</label>
+          <textarea id="mgNotes" rows="3" maxlength="1800" placeholder="Best way to reach you or general questions — please save door codes, exact address, vet info, and meds for our in-person Meet &amp; Greet."></textarea>
+
+          <div class="check">
+            <input type="checkbox" id="mgTravelSit" />
+            <label for="mgTravelSit" style="margin:0;">This is an out-of-area / travel sit (I'll cover Tess's travel costs)</label>
+          </div>
 
           <div class="check">
             <input type="checkbox" id="mgAgree" required />
-            <label for="mgAgree" style="margin:0;font-weight:600;">I've read the <a href="#policies" data-go="home" data-anchor="policies">booking &amp; cancellation policy</a> and <a href="#privacy" data-go="home" data-anchor="privacy">privacy notice</a>. <span class="req" aria-hidden="true">*</span></label>
+            <label for="mgAgree" style="margin:0;font-weight:600;">I've read the <a href="#policies" data-open-policy="true">booking policy &amp; Good to Know (4 quick notes)</a> and <a href="#privacy" data-go="home" data-anchor="privacy">privacy notice</a>. <span class="req" aria-hidden="true">*</span></label>
           </div>
 
           <button type="submit" id="mgSubmit" class="btn btn-blue">Request Meet &amp; Greet &amp; hold my dates</button>
@@ -610,9 +771,10 @@
       <p id="mbDetails" class="sub"></p>
 
       <div id="mbDecisionBox" class="callout" style="margin-top:10px;">
-        <strong>After our Meet &amp; Greet:</strong> tap <strong>Book Me!</strong> to fill out your pet care card, or <strong>Maybe next time</strong> to release your held dates. Your dates are confirmed once your <span class="js-depositPct">50</span>% deposit is received.
+        <strong>After our Meet &amp; Greet:</strong> tap <strong>Book Me!</strong> to let Tess know you'd like to lock in your dates, or <strong>Maybe next time</strong> to release your held dates. Your dates are confirmed once your <span class="js-depositPct">50</span>% deposit is received.<br/>
+        <span style="font-size:13.5px;color:var(--muted);">Privacy note: all home access, vet, emergency contact, medication, and training details are kept privately in Tess's app — nothing sensitive is entered on this site.</span>
         <div class="btn-row" style="margin-top:12px;">
-          <button type="button" id="btnBookMe" class="btn btn-blue">Book Me! Fill out my pet care card</button>
+          <button type="button" id="btnBookMe" class="btn btn-blue">Book Me! Lock in my stay</button>
           <button type="button" id="btnMaybeNext" class="btn btn-soft">Maybe next time</button>
         </div>
       </div>
@@ -638,90 +800,6 @@
         <span id="mbCodeDisplay"></span>
         <button type="button" id="btnSwitchBooking" class="btn-soft" style="border-radius:10px;padding:8px 12px;font:700 14px 'Quicksand',sans-serif;cursor:pointer;">Use a different booking</button>
       </div>
-    </div>
-
-    <div id="intakeCard" class="card hidden" style="margin-top:16px;">
-      <h3>Pet care card</h3>
-      <p class="sub">Everything I need for your pets' staycation. Add photos of each pet with their name so they show up on your card.</p>
-
-      <form id="intakeForm" novalidate>
-        <p class="sub" style="font-size:13.5px;margin:0;"><span class="req" aria-hidden="true">*</span> means required</p>
-        <div class="row2">
-          <div>
-            <label for="inAddress">Home address <span class="req" aria-hidden="true">*</span></label>
-            <input id="inAddress" required maxlength="280" autocomplete="street-address" />
-          </div>
-          <div>
-            <label for="inEmergency">Emergency contact (name &amp; phone) <span class="req" aria-hidden="true">*</span></label>
-            <input id="inEmergency" required maxlength="195" placeholder="Jordan Lee · (225) 555-0144" />
-          </div>
-        </div>
-
-        <label for="inEntry">How I'll get in</label>
-        <input id="inEntry" maxlength="900" aria-describedby="inEntryHint" placeholder="e.g., Spare key with neighbor; will text door code the morning of the trip" />
-        <p class="sub" id="inEntryHint" style="font-size:13.5px;margin:4px 0 0;">Please don't type door or alarm codes here. Share those in person or by phone.</p>
-
-        <div class="row2">
-          <div>
-            <label for="inVetName">Vet clinic or doctor <span class="req" aria-hidden="true">*</span></label>
-            <input id="inVetName" required maxlength="130" />
-          </div>
-          <div>
-            <label for="inVetPhone">Vet phone <span class="req" aria-hidden="true">*</span></label>
-            <input id="inVetPhone" type="tel" required maxlength="38" />
-          </div>
-        </div>
-        <div class="row2">
-          <div>
-            <label for="inVetEmail">Vet email (optional)</label>
-            <input id="inVetEmail" type="email" maxlength="150" />
-          </div>
-          <div>
-            <label for="inEmergencyVet">Nearest 24/7 emergency vet</label>
-            <input id="inEmergencyVet" maxlength="230" />
-          </div>
-        </div>
-
-        <h4 class="hand" style="font-size:24px;color:var(--blue);margin:24px 0 0;">Your pets</h4>
-        <div id="petsContainer"></div>
-        <button type="button" id="addPetBtn" class="btn btn-soft">+ Add another pet</button>
-
-        <h4 class="hand" style="font-size:24px;color:var(--blue);margin:24px 0 0;">Pet photos</h4>
-        <p class="sub" style="margin-bottom:8px;">Add as many as you like (up to 12) and type each pet's name under their photo.</p>
-        <label for="photoFiles">Choose photos</label>
-        <input id="photoFiles" type="file" accept="image/*" multiple />
-        <div id="photoGrid" class="photo-grid" aria-live="polite"></div>
-
-        <h4 class="hand" style="font-size:24px;color:var(--blue);margin:24px 0 0;">Supplies, house rules &amp; updates</h4>
-        <label for="inSupplies">Where supplies are (leash, litter, food, treats, carriers)</label>
-        <textarea id="inSupplies" rows="2" maxlength="950"></textarea>
-        <div class="row2">
-          <div>
-            <label for="inHouseRules">House rules (furniture, off-limit rooms)</label>
-            <textarea id="inHouseRules" rows="2" maxlength="950"></textarea>
-          </div>
-          <div>
-            <label for="inHouseTasks">House tasks (mail, trash day, plants, thermostat)</label>
-            <textarea id="inHouseTasks" rows="2" maxlength="950"></textarea>
-          </div>
-        </div>
-        <label for="inUpdates">How often you'd like updates, and how</label>
-        <input id="inUpdates" maxlength="290" placeholder="Morning and evening texts with photos" />
-        <label for="inCareNotes">Anything else I should know?</label>
-        <textarea id="inCareNotes" rows="2" maxlength="3600"></textarea>
-
-        <div class="callout peach" style="margin-top:18px;">
-          <div class="check" style="margin:0;">
-            <input type="checkbox" id="inAgree" required />
-            <label for="inAgree" style="margin:0;font-weight:600;">
-              I agree to the <a href="#policies" data-go="home" data-anchor="policies">booking &amp; cancellation policy</a>. If my pet needs urgent care and neither I nor my emergency contact can be reached, I authorize Tess to take my pet to my vet or the nearest emergency vet, and I'm responsible for those vet costs. <span class="req" aria-hidden="true">*</span>
-            </label>
-          </div>
-        </div>
-
-        <button type="submit" id="intakeSubmit" class="btn btn-blue">Submit pet care card</button>
-        <div id="intakeResult" class="callout hidden" tabindex="-1"></div>
-      </form>
     </div>
 
     <!-- Private Staycation Pet Diary & Digital Newsletter -->
@@ -815,6 +893,55 @@
     </div>
   </section>
 </main>
+
+<!-- Quick 4-Point Good to Know Pop-Up (opens in place without losing picked dates) -->
+<div id="policyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="policyModalTitle" aria-describedby="policyModalDesc">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <h3 id="policyModalTitle">Good to Know</h3>
+        <p id="policyModalDesc" class="sub" style="margin:2px 0 0;font-size:14px;">4 quick notes before we lock in your dates (30-second read)</p>
+      </div>
+      <button type="button" id="policyModalClose" class="modal-close" aria-label="Close Good to Know pop-up">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="gtk-recap">
+        <strong>Quick policy recap:</strong> A <strong><span class="js-depositPct">50</span>% deposit</strong> locks in your dates. Local stays have a <strong>14-day</strong> refund window; <strong>holiday deposits are non-refundable</strong>; out-of-area travel sits use a <strong>30-day</strong> window. True emergencies are always handled with care.
+      </div>
+      <div class="gtk-item">
+        <span class="gtk-num" aria-hidden="true">1</span>
+        <div>
+          <h4>Travel Sits &amp; Coming Home Early</h4>
+          <p>I'm happy to travel anywhere for a sit when you cover travel costs (flights, rental car, or mileage). If your trip ends early, the full booked sitting fee still applies since I held those dates for you. On travel sits, if you'd like me to fly home early, you cover the airline change fee — otherwise I'm happy to stay until my original return flight.</p>
+        </div>
+      </div>
+      <div class="gtk-item">
+        <span class="gtk-num" aria-hidden="true">2</span>
+        <div>
+          <h4>Hurricanes &amp; Severe Weather (Louisiana)</h4>
+          <p>We live in storm country! If a mandatory evacuation or major hurricane warning hits while you're away, you give me permission to pack up your pets and head to our agreed safe spot, and to cover reasonable emergency supplies, travel, or pet-friendly lodging if needed. We'll go over your storm plan and carriers together at our Meet &amp; Greet.</p>
+        </div>
+      </div>
+      <div class="gtk-item">
+        <span class="gtk-num" aria-hidden="true">3</span>
+        <div>
+          <h4>Home Privacy, Cameras &amp; Helpers</h4>
+          <p>Please let me know at our Meet &amp; Greet if you have indoor or outdoor security cameras, or if cleaners, lawn crews, or family members will stop by while you're gone. There should never be cameras in the bedroom or bathroom I'm using, and I may pause or cover shared-room cameras during personal downtime so everyone feels comfortable.</p>
+        </div>
+      </div>
+      <div class="gtk-item">
+        <span class="gtk-num" aria-hidden="true">4</span>
+        <div>
+          <h4>Vet Care &amp; Time Zone</h4>
+          <p>Please make sure your pets are up to date on required vaccines before your trip. If a pet ever needs urgent care and I can't reach you right away, you give me permission to take them to your vet (or a 24/7 emergency vet) at your expense so they're never kept waiting. All booking and cancellation deadlines follow Louisiana Central Time.</p>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" id="policyModalDone" class="btn btn-blue" style="margin:0;">Got it — back to my booking</button>
+    </div>
+  </div>
+</div>
 
 <footer>
   <p class="hand" style="font-size:22px;color:var(--blue);margin:0 0 4px;">Tess Devillier · Pet &amp; House Sitting · Baton Rouge, LA</p>
@@ -1086,59 +1213,226 @@
     return fb;
   }
 
-  /* ---------- Live Real-Time Calendar & Booking Sync ---------- */
+  /* ---------- Live Real-Time Unified Calendar & Booking Sync ---------- */
   let viewYear = now.getFullYear(), viewMonth = now.getMonth();
+  let selectedService = "OVERNIGHT"; // "OVERNIGHT" | "DAY_CARE" | "DROP_IN"
   let selStart = null, selEnd = null;
+  let inspectedDay = todayEpoch;
   const googleBusyDays = new Set();
+  const googleBusySlots = [];      // [{ dateEpochDay, startMinuteOfDay, endMinuteOfDay, status }]
   const appBusyDays = new Set();
   const appHeldDays = new Set();
+  const appBusySlots = [];         // [{ dateEpochDay, startMinuteOfDay, endMinuteOfDay, status }]
   const liveHoldDocs = new Map();
-  const busyDays = new Set();     // merged booked dates (Google Calendar + app calendar)
-  const heldDays = new Set();     // merged Meet & Greet holds
+  const busyDays = new Set();      // merged full-day booked dates
+  const heldDays = new Set();      // merged full-day pending holds
+  const daySlotsMap = new Map();   // epochDay -> [{ startMin, endMin, status: "BOOKED" | "HELD" }]
   const loadedMonths = new Set();
   let calendarSource = "none";
   let appCalLoaded = false, holdsLoaded = false, liveSyncStarted = false;
   let unsubAppCal = null, unsubHolds = null;
-  const calGrid = $("calGrid"), syncStatus = $("syncStatus"), selectedRangeBox = $("selectedRangeBox");
+  const calGrid = $("calGrid"), syncStatus = $("syncStatus"), selectedRangeBox = $("selectedRangeBox"), dayScheduleBox = $("dayScheduleBox");
+
+  const chicagoTimeParts = new Intl.DateTimeFormat("en-US", { timeZone: CONFIG.timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  function localMinuteOf(date) {
+    const parts = chicagoTimeParts.formatToParts(date);
+    const h = Number(parts.find(p => p.type === "hour")?.value || 0);
+    const m = Number(parts.find(p => p.type === "minute")?.value || 0);
+    return (h === 24 ? 0 : h) * 60 + m;
+  }
+  function fmtMin(min) {
+    const clamped = Math.max(0, Math.min(1440, Math.round(min)));
+    if (clamped === 1440) return "12:00 AM";
+    const h24 = Math.floor(clamped / 60) % 24;
+    const m = clamped % 60;
+    const ampm = h24 >= 12 ? "PM" : "AM";
+    const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+    return `${h12}:${String(m).padStart(2, "0")} ${ampm}`;
+  }
+  function parseTimeToMin(hhmm) {
+    const [h, m] = String(hhmm || "16:00").split(":").map(Number);
+    return Math.max(0, Math.min(1439, (isNaN(h) ? 16 : h) * 60 + (isNaN(m) ? 0 : m)));
+  }
+  const slotsOverlap = (aS, aE, bS, bE) => aS < bE && bS < aE;
+
+  function serviceLabel(svc) {
+    if (svc === "DAY_CARE") return "Day care";
+    if (svc === "DROP_IN") return "Drop-in visit";
+    return "Overnight staycation";
+  }
+
+  function populateTimedSlotPickers() {
+    const startSel = $("slotStartSelect");
+    const durSel = $("slotDurSelect");
+    if (!startSel.options.length) {
+      for (let m = 7 * 60; m <= 19 * 60; m += 30) {
+        const opt = document.createElement("option");
+        opt.value = String(m);
+        opt.textContent = fmtMin(m);
+        if (m === 9 * 60) opt.selected = true;
+        startSel.appendChild(opt);
+      }
+    }
+    const prevDur = Number(durSel.value) || 0;
+    durSel.innerHTML = "";
+    if (selectedService === "DROP_IN") {
+      const opt = document.createElement("option");
+      opt.value = "60"; opt.textContent = "1 hour (" + money(P.dropIn) + ")";
+      durSel.appendChild(opt);
+      durSel.disabled = true;
+    } else {
+      durSel.disabled = false;
+      [4, 5, 6, 8, 10].forEach(hrs => {
+        const opt = document.createElement("option");
+        opt.value = String(hrs * 60);
+        opt.textContent = `${hrs} hours (${money(hrs * P.dayCareHourly)})`;
+        if (prevDur === hrs * 60 || (!prevDur && hrs === 4)) opt.selected = true;
+        durSel.appendChild(opt);
+      });
+    }
+  }
+  populateTimedSlotPickers();
+
+  function getSelectedSlotWindow() {
+    const startMin = Number($("slotStartSelect").value || 9 * 60);
+    const durMin = selectedService === "DROP_IN" ? 60 : Number($("slotDurSelect").value || 240);
+    return { startMin, endMin: Math.min(1440, startMin + durMin) };
+  }
+
+  function dayHasTimeConflict(ep, startMin, endMin) {
+    const slots = daySlotsMap.get(ep) || [];
+    return slots.some(s => slotsOverlap(startMin, endMin, s.startMin, s.endMin));
+  }
 
   function markInterval(startIso, endIso) {
     const s = new Date(startIso), e = new Date(endIso);
-    if (!(e > s) || (e - s) < CONFIG.minBusyHours * 3600000) return;
+    if (!(e > s)) return;
+    const durHours = (e - s) / 3600000;
     const a = localEpochOf(s), b = localEpochOf(new Date(e.getTime() - 1));
-    for (let d = a; d <= b; d++) googleBusyDays.add(d);
+    if (durHours >= CONFIG.minBusyHours || b > a) {
+      for (let d = a; d <= b; d++) googleBusyDays.add(d);
+    } else {
+      const sMin = localMinuteOf(s);
+      const eMin = Math.max(sMin + 15, localMinuteOf(e) || 1440);
+      googleBusySlots.push({ dateEpochDay: a, startMinuteOfDay: sMin, endMinuteOfDay: Math.min(1440, eMin), status: "BOOKED" });
+    }
+  }
+
+  function addDaySlot(ep, startMin, endMin, status) {
+    if (typeof ep !== "number" || typeof startMin !== "number" || typeof endMin !== "number" || endMin <= startMin) return;
+    const s = Math.max(0, Math.min(1439, Math.round(startMin)));
+    const e = Math.max(s + 1, Math.min(1440, Math.round(endMin)));
+    const st = status === "HELD" ? "HELD" : "BOOKED";
+    let list = daySlotsMap.get(ep);
+    if (!list) { list = []; daySlotsMap.set(ep, list); }
+    const existing = list.find(x => x.startMin === s && x.endMin === e);
+    if (existing) {
+      if (st === "BOOKED") existing.status = "BOOKED";
+    } else {
+      list.push({ startMin: s, endMin: e, status: st });
+    }
   }
 
   function rebuildCalendarFromSources() {
     busyDays.clear();
     heldDays.clear();
+    daySlotsMap.clear();
     googleBusyDays.forEach(d => busyDays.add(d));
     appBusyDays.forEach(d => busyDays.add(d));
     appHeldDays.forEach(d => { if (!busyDays.has(d)) heldDays.add(d); });
+
+    googleBusySlots.forEach(s => addDaySlot(s.dateEpochDay, s.startMinuteOfDay, s.endMinuteOfDay, "BOOKED"));
+    appBusySlots.forEach(s => addDaySlot(s.dateEpochDay, s.startMinuteOfDay, s.endMinuteOfDay, s.status === "HELD" ? "HELD" : "BOOKED"));
+
     const nowMs = Date.now();
     liveHoldDocs.forEach((x) => {
       const live = (x.status === "HELD" || x.status === "CANCEL_DECLINED") && (!x.holdExpiresAtMs || x.holdExpiresAtMs > nowMs);
-      if (live) {
+      if (!live) return;
+      const kind = x.holdKind || "OVERNIGHT";
+      if (kind === "OVERNIGHT") {
         for (let d = x.startDateEpochDay; d <= x.endDateEpochDay; d++) {
           if (!busyDays.has(d)) heldDays.add(d);
         }
+      } else if (typeof x.slotStartMinute === "number" && typeof x.slotEndMinute === "number") {
+        addDaySlot(x.startDateEpochDay, x.slotStartMinute, x.slotEndMinute, "HELD");
+      }
+      if (typeof x.meetGreetEpochDay === "number" && typeof x.meetGreetStartMinute === "number" && typeof x.meetGreetEndMinute === "number") {
+        addDaySlot(x.meetGreetEpochDay, x.meetGreetStartMinute, x.meetGreetEndMinute, "HELD");
       }
     });
+
+    // Pending cancellation pass: flip matching Booked dates/slots to Pending while awaiting Tess's approval
+    liveHoldDocs.forEach((x) => {
+      if (x.status !== "CANCEL_PENDING") return;
+      const kind = x.holdKind || "OVERNIGHT";
+      if (kind === "OVERNIGHT") {
+        for (let d = x.startDateEpochDay; d <= x.endDateEpochDay; d++) {
+          busyDays.delete(d);
+          heldDays.add(d);
+        }
+      } else if (typeof x.slotStartMinute === "number" && typeof x.slotEndMinute === "number") {
+        const list = daySlotsMap.get(x.startDateEpochDay) || [];
+        let matched = false;
+        list.forEach((slot) => {
+          if (slotsOverlap(slot.startMin, slot.endMin, x.slotStartMinute, x.slotEndMinute)) {
+            slot.status = "HELD";
+            matched = true;
+          }
+        });
+        if (!matched) addDaySlot(x.startDateEpochDay, x.slotStartMinute, x.slotEndMinute, "HELD");
+      }
+      if (typeof x.meetGreetEpochDay === "number" && typeof x.meetGreetStartMinute === "number" && typeof x.meetGreetEndMinute === "number") {
+        const list = daySlotsMap.get(x.meetGreetEpochDay) || [];
+        let matched = false;
+        list.forEach((slot) => {
+          if (slotsOverlap(slot.startMin, slot.endMin, x.meetGreetStartMinute, x.meetGreetEndMinute)) {
+            slot.status = "HELD";
+            matched = true;
+          }
+        });
+        if (!matched) addDaySlot(x.meetGreetEpochDay, x.meetGreetStartMinute, x.meetGreetEndMinute, "HELD");
+      }
+    });
+
+    daySlotsMap.forEach((list) => list.sort((a, b) => a.startMin - b.startMin || a.endMin - b.endMin));
+
     if (selStart !== null) {
-      const conflictEnd = selEnd !== null ? selEnd : selStart;
-      if (hasConflict(selStart, conflictEnd)) {
+      if (selectedService === "OVERNIGHT") {
+        const conflictEnd = selEnd !== null ? selEnd : selStart;
+        if (hasConflict(selStart, conflictEnd)) {
+          selStart = null; selEnd = null;
+          updateRangeDisplay();
+          selectedRangeBox.className = "callout warn";
+          selectedRangeBox.textContent = "Those dates were just updated on Tess's calendar. Please pick open dates.";
+        }
+      } else if (selectedService === "DAY_CARE" && statusOf(selStart) !== "open") {
         selStart = null; selEnd = null;
         updateRangeDisplay();
         selectedRangeBox.className = "callout warn";
-        selectedRangeBox.textContent = "Those dates were just updated on Tess's calendar. Please pick open dates.";
+        selectedRangeBox.textContent = "That day was just booked on Tess's calendar. Please pick another open day.";
       }
     }
     reconcileActiveBookingWithLiveSync();
     renderMonth();
+    renderDaySchedule(inspectedDay);
+    validateTimedSelection();
+    validateMeetGreetSlot();
   }
 
-  function rangeIsBooked(startEp, endEp) {
-    if (typeof startEp !== "number" || typeof endEp !== "number") return false;
-    for (let d = startEp; d <= endEp; d++) {
+  function bookingIsConfirmedOnCalendar(booking) {
+    if (!booking || typeof booking.startDateEpochDay !== "number") return false;
+    const svc = booking.serviceType || "OVERNIGHT";
+    if (svc === "DAY_CARE" || svc === "DROP_IN") {
+      if (typeof booking.slotStartMinute === "number" && typeof booking.slotEndMinute === "number") {
+        const allBookedSlots = [...appBusySlots, ...googleBusySlots].filter(s => s.status !== "HELD");
+        if (allBookedSlots.some(s => s.dateEpochDay === booking.startDateEpochDay && slotsOverlap(booking.slotStartMinute, booking.slotEndMinute, s.startMinuteOfDay, s.endMinuteOfDay))) {
+          return true;
+        }
+      }
+      return busyDays.has(booking.startDateEpochDay);
+    }
+    const endEp = typeof booking.endDateEpochDay === "number" ? booking.endDateEpochDay : booking.startDateEpochDay;
+    for (let d = booking.startDateEpochDay; d <= endEp; d++) {
       if (!busyDays.has(d)) return false;
     }
     return true;
@@ -1148,10 +1442,10 @@
     if (!activeBooking || !holdsLoaded) return;
     const hold = liveHoldDocs.get(activeBooking.id);
     const holdStatus = hold ? hold.status : null;
-    const holdAlive = Boolean(hold && (holdStatus === "HELD" || holdStatus === "CANCEL_DECLINED") && (!hold.holdExpiresAtMs || hold.holdExpiresAtMs > Date.now()));
+    const holdCancelPending = holdStatus === "CANCEL_PENDING";
+    const holdAlive = Boolean(hold && (holdStatus === "HELD" || holdStatus === "CANCEL_DECLINED" || holdCancelPending) && (holdCancelPending || !hold.holdExpiresAtMs || hold.holdExpiresAtMs > Date.now()));
     const preConfirmed = activeBooking.status === "MEET_GREET_HELD" || activeBooking.status === "CLIENT_WANTS_TO_BOOK" || activeBooking.status === "INFO_CARD_SUBMITTED";
 
-    // Live exact settlement status written by Tess's app (works for CANCEL_REQUESTED and live updates from REFUND_PENDING -> REFUNDED)
     if (holdStatus && CANCELLED_STATUSES.has(holdStatus) && activeBooking.status !== holdStatus) {
       activeBooking.status = holdStatus;
       activeBooking.cancelAcceptedBySitter = true;
@@ -1160,13 +1454,21 @@
       return;
     }
 
+    if (holdCancelPending && activeBooking.status !== "CANCEL_REQUESTED") {
+      activeBooking.status = "CANCEL_REQUESTED";
+      saveLocalBooking(activeBooking);
+      renderMyBookingView();
+      return;
+    }
+
     if (activeBooking.status === "CANCEL_REQUESTED") {
+      if (holdCancelPending) return;
       if (holdStatus === "CANCEL_DECLINED") {
-        activeBooking.status = activeBooking.cancelPriorStatus || (appCalLoaded && rangeIsBooked(activeBooking.startDateEpochDay, activeBooking.endDateEpochDay) ? "CONFIRMED" : "MEET_GREET_HELD");
+        activeBooking.status = activeBooking.cancelPriorStatus || (appCalLoaded && bookingIsConfirmedOnCalendar(activeBooking) ? "CONFIRMED" : "MEET_GREET_HELD");
         activeBooking.cancelDeclinedNotice = true;
         saveLocalBooking(activeBooking);
         renderMyBookingView();
-      } else if (!holdAlive && appCalLoaded && !rangeIsBooked(activeBooking.startDateEpochDay, activeBooking.endDateEpochDay)) {
+      } else if (!holdAlive && appCalLoaded && !bookingIsConfirmedOnCalendar(activeBooking)) {
         activeBooking.status = "CLIENT_DECLINED";
         activeBooking.cancelAcceptedBySitter = true;
         saveLocalBooking(activeBooking);
@@ -1176,14 +1478,14 @@
     }
 
     if (preConfirmed && !holdAlive) {
-      if (appCalLoaded && rangeIsBooked(activeBooking.startDateEpochDay, activeBooking.endDateEpochDay)) {
+      if (appCalLoaded && bookingIsConfirmedOnCalendar(activeBooking)) {
         activeBooking.status = "CONFIRMED";
       } else {
         activeBooking.status = "CANCELLED_BY_SITTER";
       }
       saveLocalBooking(activeBooking);
       renderMyBookingView();
-    } else if (activeBooking.status === "CONFIRMED" && appCalLoaded && !holdAlive && !rangeIsBooked(activeBooking.startDateEpochDay, activeBooking.endDateEpochDay)) {
+    } else if (activeBooking.status === "CONFIRMED" && appCalLoaded && !holdAlive && !bookingIsConfirmedOnCalendar(activeBooking)) {
       activeBooking.status = "CANCELLED_BY_SITTER";
       saveLocalBooking(activeBooking);
       renderMyBookingView();
@@ -1211,7 +1513,7 @@
   function updateSyncBanner(ok, errorNote = "") {
     if (ok) {
       syncStatus.className = "callout ok";
-      syncStatus.innerHTML = `<span class="live-dot" aria-hidden="true"></span><strong>Live calendar connected.</strong> Updates automatically whenever Tess confirms, holds, or cancels dates.` + (errorNote ? " " + escapeHtml(errorNote) : "");
+      syncStatus.innerHTML = `<span class="live-dot" aria-hidden="true"></span><strong>Unified live calendar connected.</strong> Synced automatically with Tess's app and Google Calendar.` + (errorNote ? " " + escapeHtml(errorNote) : "");
     } else {
       syncStatus.className = "callout warn";
       syncStatus.innerHTML = `My calendar couldn't load right now. You can still send a request and I'll confirm your dates, or call or text <a href="tel:${CONFIG.phoneHref}">${CONFIG.phoneDisplay}</a>.`;
@@ -1233,10 +1535,22 @@
       unsubAppCal = fs.onSnapshot(fs.doc(db, "public_calendars", OWNER_UID), (snap) => {
         appBusyDays.clear();
         appHeldDays.clear();
+        appBusySlots.length = 0;
         if (snap.exists()) {
-          for (const r of (snap.data().busyRanges || [])) {
+          const data = snap.data();
+          for (const r of (data.busyRanges || [])) {
             for (let d = r.startDateEpochDay; d <= r.endDateEpochDay; d++) {
               (r.status === "HELD" ? appHeldDays : appBusyDays).add(d);
+            }
+          }
+          for (const s of (data.busySlots || [])) {
+            if (typeof s.dateEpochDay === "number" && typeof s.startMinuteOfDay === "number" && typeof s.endMinuteOfDay === "number") {
+              appBusySlots.push({
+                dateEpochDay: s.dateEpochDay,
+                startMinuteOfDay: s.startMinuteOfDay,
+                endMinuteOfDay: s.endMinuteOfDay,
+                status: s.status === "HELD" ? "HELD" : "BOOKED"
+              });
             }
           }
         }
@@ -1257,7 +1571,7 @@
         if (appCalLoaded || googleOk) updateSyncBanner(true);
       }, (err) => {
         console.warn("Holds live listener:", err);
-        if (appCalLoaded || googleOk) updateSyncBanner(true, "(Held dates couldn't load. I'll confirm your dates when we talk.)");
+        if (appCalLoaded || googleOk) updateSyncBanner(true, "(Pending holds couldn't load. I'll confirm your dates when we talk.)");
       });
     } catch (e) {
       console.warn(e);
@@ -1269,27 +1583,136 @@
   const statusOf = (ep) => ep < todayEpoch ? "past" : busyDays.has(ep) ? "booked" : heldDays.has(ep) ? "held" : "open";
   function hasConflict(a, b) { for (let d = a; d <= b; d++) { const s = statusOf(d); if (s !== "open") return true; } return false; }
 
+  function renderDaySchedule(ep) {
+    if (ep === null || ep === undefined) return;
+    const st = statusOf(ep);
+    const slots = daySlotsMap.get(ep) || [];
+    const title = fmtDay(ep, { weekday: "long", month: "long", day: "numeric" });
+    const pills = [];
+    if (st === "past") {
+      dayScheduleBox.innerHTML = `<strong class="ds-title">${escapeHtml(title)}</strong><span style="color:var(--muted);">Past date.</span>`;
+      return;
+    }
+    if (st === "booked") {
+      pills.push(`<span class="slot-pill booked">Booked · All Day</span>`);
+    } else if (st === "held") {
+      pills.push(`<span class="slot-pill held">Pending · All Day</span>`);
+    }
+    slots.forEach(s => {
+      const isHeld = s.status === "HELD";
+      const label = `${isHeld ? "Pending" : "Booked"} ${fmtMin(s.startMin)} – ${fmtMin(s.endMin)}`;
+      pills.push(`<span class="slot-pill ${isHeld ? "held" : "booked"}">${escapeHtml(label)}</span>`);
+    });
+    if (!pills.length) {
+      pills.push(`<span class="slot-pill open">Open all day</span>`);
+    }
+    const hint = (st === "booked" || st === "held")
+      ? `<div style="margin-top:6px;font-size:13px;color:var(--muted);">Overnight slot is unavailable. Select <strong>Drop-in / potty break</strong> if you'd like to inquire about a quick midday visit.</div>`
+      : slots.length
+        ? `<div style="margin-top:6px;font-size:13px;color:var(--muted);">All other hours on this day are open.</div>`
+        : "";
+    dayScheduleBox.innerHTML = `<strong class="ds-title">${escapeHtml(title)}</strong><div class="slot-list">${pills.join("")}</div>${hint}`;
+  }
+
+  function validateTimedSelection() {
+    const warn = $("slotConflictWarn");
+    if (selectedService === "OVERNIGHT" || selStart === null) {
+      warn.classList.add("hidden"); warn.textContent = "";
+      return true;
+    }
+    const { startMin, endMin } = getSelectedSlotWindow();
+    if (dayHasTimeConflict(selStart, startMin, endMin)) {
+      warn.textContent = `${fmtMin(startMin)} – ${fmtMin(endMin)} overlaps an already booked or pending time slot on ${fmtDay(selStart)}. Please choose an open time window.`;
+      warn.classList.remove("hidden");
+      return false;
+    }
+    warn.classList.add("hidden"); warn.textContent = "";
+    return true;
+  }
+
+  function validateMeetGreetSlot() {
+    const warn = $("mgSlotWarn");
+    const mgDateStr = $("mgDate").value;
+    const mgTimeStr = $("mgTime").value || "16:00";
+    if (!mgDateStr) { warn.classList.add("hidden"); return true; }
+    const [my, mm, md] = mgDateStr.split("-").map(Number);
+    const mgEp = epochDay(my, mm - 1, md);
+    const mgStart = parseTimeToMin(mgTimeStr);
+    const mgEnd = Math.min(1440, mgStart + 60);
+    if (dayHasTimeConflict(mgEp, mgStart, mgEnd)) {
+      warn.textContent = `${fmtMin(mgStart)} – ${fmtMin(mgEnd)} on ${fmtDay(mgEp)} is already unavailable on Tess's calendar. Please pick another time.`;
+      warn.classList.remove("hidden");
+      return false;
+    }
+    warn.classList.add("hidden"); warn.textContent = "";
+    return true;
+  }
+
   function updateRangeDisplay() {
     const chip1 = $("stepChip1");
-    if (selStart === null) {
-      selectedRangeBox.className = "callout"; selectedRangeBox.textContent = "First, tap your dates on the calendar.";
-      chip1.classList.remove("done");
-    } else if (selEnd === null) {
-      selectedRangeBox.className = "callout"; selectedRangeBox.textContent = "Leaving " + fmtDay(selStart) + ". Now tap the day you come home.";
-      chip1.classList.remove("done");
+    const timedControls = $("timedSlotControls");
+    timedControls.classList.toggle("hidden", selectedService === "OVERNIGHT");
+    if (selectedService === "OVERNIGHT") {
+      if (selStart === null) {
+        selectedRangeBox.className = "callout"; selectedRangeBox.textContent = "First, tap your start and return dates on the calendar.";
+        chip1.classList.remove("done");
+      } else if (selEnd === null) {
+        selectedRangeBox.className = "callout"; selectedRangeBox.textContent = "Leaving " + fmtDay(selStart) + ". Now tap the day you come home.";
+        chip1.classList.remove("done");
+      } else {
+        const nights = selEnd - selStart;
+        $("estNights").value = nights;
+        estRange = { start: selStart, end: selEnd };
+        $("estHoliday").checked = holidayNightsIn(selStart, selEnd) > 0;
+        updateEstimate();
+        const short = nights < P.minNights;
+        selectedRangeBox.className = short ? "callout warn" : "callout ok";
+        selectedRangeBox.textContent = `Overnight staycation: ${fmtDay(selStart)} – ${fmtDay(selEnd)} (${nights} night${nights === 1 ? "" : "s"}).` +
+          (short ? ` Overnight stays have a ${P.minNights}-night minimum. Please pick a later return date.` : " Now fill in the form below.");
+        chip1.classList.toggle("done", !short);
+      }
     } else {
-      const nights = selEnd - selStart;
-      $("estNights").value = nights;
-      estRange = { start: selStart, end: selEnd };
-      $("estHoliday").checked = holidayNightsIn(selStart, selEnd) > 0;
-      updateEstimate();
-      const short = nights < P.minNights;
-      selectedRangeBox.className = short ? "callout warn" : "callout ok";
-      selectedRangeBox.textContent = `Your dates: ${fmtDay(selStart)} – ${fmtDay(selEnd)} (${nights} night${nights === 1 ? "" : "s"}).` +
-        (short ? ` Overnight stays have a ${P.minNights}-night minimum. Please pick a later return date.` : " Now fill in the form below.");
-      chip1.classList.toggle("done", !short);
+      if (selStart === null) {
+        selectedRangeBox.className = "callout";
+        selectedRangeBox.textContent = selectedService === "DAY_CARE"
+          ? "Tap an open day on the calendar, then pick your start time and hours."
+          : "Tap a day on the calendar, then pick your preferred 1-hour visit window.";
+        chip1.classList.remove("done");
+      } else {
+        const { startMin, endMin } = getSelectedSlotWindow();
+        const daySt = statusOf(selStart);
+        const okSlot = validateTimedSelection();
+        const stayNote = (selectedService === "DROP_IN" && (daySt === "booked" || daySt === "held"))
+          ? " Note: Tess has a staycation this day — she'll confirm if a brief midday potty break fits."
+          : "";
+        selectedRangeBox.className = okSlot ? (stayNote ? "callout peach" : "callout ok") : "callout warn";
+        selectedRangeBox.textContent = `${serviceLabel(selectedService)}: ${fmtDay(selStart)} · ${fmtMin(startMin)} – ${fmtMin(endMin)}.${stayNote}`;
+        chip1.classList.toggle("done", okSlot);
+      }
     }
   }
+
+  document.querySelectorAll(".svc-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      selectedService = btn.dataset.svc || "OVERNIGHT";
+      document.querySelectorAll(".svc-btn").forEach(b => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+      selStart = null; selEnd = null;
+      populateTimedSlotPickers();
+      $("calInstructions").textContent = selectedService === "OVERNIGHT"
+        ? "Tap the day you leave, then the day you come home. Tap any day to check unavailable time slots."
+        : selectedService === "DAY_CARE"
+          ? "Tap an open day, then pick your 4+ hour time window below. Only your chosen hours are held."
+          : "Tap any day to request a 1-hour drop-in or potty break. Only your chosen hour is held.";
+      updateRangeDisplay();
+      renderMonth();
+    });
+  });
+
+  $("slotStartSelect").addEventListener("change", updateRangeDisplay);
+  $("slotDurSelect").addEventListener("change", updateRangeDisplay);
+  $("mgDate").addEventListener("change", validateMeetGreetSlot);
+  $("mgTime").addEventListener("change", validateMeetGreetSlot);
+  $("mgTime").addEventListener("input", validateMeetGreetSlot);
 
   function renderMonth() {
     const first = new Date(Date.UTC(viewYear, viewMonth, 1));
@@ -1303,32 +1726,56 @@
     for (let day = 1; day <= daysInMonth; day++) {
       const ep = epochDay(viewYear, viewMonth, day);
       const st = statusOf(ep);
+      const slots = daySlotsMap.get(ep) || [];
       const btn = document.createElement("button");
       btn.type = "button"; btn.className = "day"; btn.textContent = String(day);
       const full = fmtDay(ep, { weekday: "long", month: "long" });
       let label = full;
-      if (st === "past") { btn.classList.add("past"); label += ", past"; }
-      else if (st === "booked") { btn.classList.add("booked"); label += ", booked"; }
-      else if (st === "held") { btn.classList.add("held"); label += ", held for another family"; }
-      else {
-        const isEnd = selStart === ep || selEnd === ep;
-        const inRange = selStart !== null && selEnd !== null && ep > selStart && ep < selEnd;
+      const isEnd = selStart === ep || selEnd === ep;
+      const inRange = selectedService === "OVERNIGHT" && selStart !== null && selEnd !== null && ep > selStart && ep < selEnd;
+
+      if (st === "past") {
+        btn.classList.add("past"); label += ", past";
+        btn.setAttribute("aria-disabled", "true");
+      } else {
+        if (st === "booked") { btn.classList.add("booked"); label += ", booked all day"; }
+        else if (st === "held") { btn.classList.add("held"); label += ", pending hold all day"; }
+        else { label += ", open"; }
+        if (slots.length) {
+          btn.classList.add("partial");
+          if (slots.every(s => s.status === "HELD")) btn.classList.add("partial-held-only");
+          label += `, ${slots.length} unavailable time slot${slots.length === 1 ? "" : "s"}`;
+        }
         if (isEnd) btn.classList.add("selected");
         else if (inRange) btn.classList.add("in-range");
-        label += ", open" + (selStart === ep ? ", your start date" : selEnd === ep ? ", your return date" : inRange ? ", in your stay" : "");
+        if (inspectedDay === ep) btn.classList.add("inspected");
         btn.setAttribute("aria-pressed", isEnd || inRange ? "true" : "false");
       }
-      if (st !== "open") btn.setAttribute("aria-disabled", "true");
       btn.setAttribute("aria-label", label);
       btn.addEventListener("click", () => {
-        if (st !== "open") return;
-        if (selStart === null || selEnd !== null || ep < selStart) { selStart = ep; selEnd = null; }
-        else if (ep === selStart) { selStart = null; selEnd = null; }
-        else if (hasConflict(selStart, ep)) {
-          selectedRangeBox.className = "callout warn";
-          selectedRangeBox.textContent = "Those dates cross a booked or held day. Please pick open dates in a row.";
-          return;
-        } else selEnd = ep;
+        if (st === "past") return;
+        inspectedDay = ep;
+        renderDaySchedule(ep);
+        if (selectedService === "OVERNIGHT") {
+          if (st !== "open") { renderMonth(); return; }
+          if (selStart === null || selEnd !== null || ep < selStart) { selStart = ep; selEnd = null; }
+          else if (ep === selStart) { selStart = null; selEnd = null; }
+          else if (hasConflict(selStart, ep)) {
+            selectedRangeBox.className = "callout warn";
+            selectedRangeBox.textContent = "Those dates cross a booked or pending day. Please pick open dates in a row.";
+            renderMonth(); return;
+          } else selEnd = ep;
+        } else if (selectedService === "DAY_CARE") {
+          if (st !== "open") {
+            selectedRangeBox.className = "callout warn";
+            selectedRangeBox.textContent = "That full day is unavailable for Day Care. Pick an open day, or switch to Drop-in / potty break to inquire.";
+            renderMonth(); return;
+          }
+          selStart = ep; selEnd = ep;
+        } else {
+          // DROP_IN: allowed even on staycation-booked days with a clear inquiry notice
+          selStart = ep; selEnd = ep;
+        }
         updateRangeDisplay(); renderMonth();
         const again = [...calGrid.querySelectorAll(".day")].find(b => b.textContent === String(day));
         if (again) again.focus();
@@ -1345,6 +1792,7 @@
   $("prevMonth").onclick = () => changeMonth(-1);
   $("nextMonth").onclick = () => changeMonth(1);
   renderMonth();
+  renderDaySchedule(inspectedDay);
 
   /* ---------- Meet & Greet request ---------- */
   const isoLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -1368,18 +1816,48 @@
   $("meetGreetForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const box = $("mgResult");
-    if (selStart === null || selEnd === null) {
-      showResult(box, "error", "Please tap the day you leave and the day you come home on the calendar first."); return;
+    if (selectedService === "OVERNIGHT") {
+      if (selStart === null || selEnd === null) {
+        showResult(box, "error", "Please tap the day you leave and the day you come home on the calendar first."); return;
+      }
+      if (selEnd - selStart < P.minNights) { showResult(box, "error", `Overnight stays have a ${P.minNights}-night minimum.`); return; }
+      if (hasConflict(selStart, selEnd)) { showResult(box, "error", "One of those dates was just taken. Please pick open dates."); return; }
+    } else {
+      if (selStart === null) { showResult(box, "error", "Please tap a day on the calendar first."); return; }
+      if (selectedService === "DAY_CARE" && statusOf(selStart) !== "open") {
+        showResult(box, "error", "That day is no longer open for Day Care. Please pick another day."); return;
+      }
+      if (!validateTimedSelection()) {
+        showResult(box, "error", "That time window overlaps an unavailable slot. Please pick an open time."); return;
+      }
     }
-    if (selEnd - selStart < P.minNights) { showResult(box, "error", `Overnight stays have a ${P.minNights}-night minimum.`); return; }
-    if (hasConflict(selStart, selEnd)) { showResult(box, "error", "One of those dates was just taken. Please pick open dates."); return; }
     const bad = firstInvalid(e.target);
     if (bad) { showResult(box, "error", `Please check: ${escapeHtml(labelText(bad))}.`, false); return; }
+
     const mgDateStr = $("mgDate").value, mgTimeStr = $("mgTime").value || "16:00";
     const [my, mm, md] = mgDateStr.split("-").map(Number);
-    if (epochDay(my, mm - 1, md) >= selStart) { $("mgDate").setAttribute("aria-invalid", "true"); $("mgDate").focus(); showResult(box, "error", "Please choose a Meet &amp; Greet date before your stay starts.", false); return; }
+    const mgEpochDay = epochDay(my, mm - 1, md);
+    const mgStartMin = parseTimeToMin(mgTimeStr);
+    const mgEndMin = Math.min(1440, mgStartMin + 60);
 
-    const btn = $("mgSubmit"); btn.disabled = true; btn.textContent = "Holding your dates…";
+    if (selectedService === "OVERNIGHT" && mgEpochDay >= selStart) {
+      $("mgDate").setAttribute("aria-invalid", "true"); $("mgDate").focus();
+      showResult(box, "error", "Please choose a Meet &amp; Greet date before your stay starts.", false); return;
+    }
+    if (selectedService !== "OVERNIGHT") {
+      const { startMin } = getSelectedSlotWindow();
+      if (mgEpochDay > selStart || (mgEpochDay === selStart && mgEndMin > startMin)) {
+        $("mgDate").setAttribute("aria-invalid", "true"); $("mgDate").focus();
+        showResult(box, "error", "Please choose a Meet &amp; Greet time before your visit begins.", false); return;
+      }
+    }
+    if (!validateMeetGreetSlot()) {
+      $("mgTime").setAttribute("aria-invalid", "true"); $("mgTime").focus();
+      showResult(box, "error", "That Meet &amp; Greet hour is already unavailable on Tess's calendar. Please choose another time.", false); return;
+    }
+
+    const slotWin = selectedService !== "OVERNIGHT" ? getSelectedSlotWindow() : null;
+    const btn = $("mgSubmit"); btn.disabled = true; btn.textContent = "Holding your slot…";
     try {
       const { fs, db } = await getDb();
       const reqId = "req_" + Date.now() + "_" + randomToken(8);
@@ -1388,30 +1866,57 @@
       const mgLabel = mgLocal.toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
       const holdExpiresAtMs = Date.now() + CONFIG.holdDays * 86400000;
       const v = (id) => $(id).value.trim();
+      const isTravelSit = Boolean($("mgTravelSit") && $("mgTravelSit").checked);
       const payload = {
         ownerUid: OWNER_UID, responseToken: token,
         clientName: v("mgName"), clientEmail: v("mgEmail"), clientPhone: v("mgPhone"),
         petSummary: v("mgPets"), meetGreetLocation: v("mgAddress"),
-        startDateEpochDay: selStart, endDateEpochDay: selEnd,
+        startDateEpochDay: selStart, endDateEpochDay: selEnd !== null ? selEnd : selStart,
+        serviceType: selectedService, travelSit: isTravelSit,
         meetGreetEpochMillis: mgLocal.getTime(), meetGreetLabel: mgLabel,
         status: "MEET_GREET_HELD", policyAccepted: true, policyVersion: "2026-12",
         holdExpiresAtMs, createdAt: fs.serverTimestamp(), updatedAt: fs.serverTimestamp()
       };
+      if (slotWin) {
+        payload.slotStartMinute = slotWin.startMin;
+        payload.slotEndMinute = slotWin.endMin;
+      }
       if (v("mgNotes")) payload.notes = v("mgNotes");
+
+      // Public hold doc is strictly anonymous (zero client PII, no "Meet & Greet" label)
+      const holdPayload = {
+        ownerUid: OWNER_UID, requestId: reqId,
+        startDateEpochDay: selStart, endDateEpochDay: selEnd !== null ? selEnd : selStart,
+        status: "HELD", holdExpiresAtMs,
+        holdKind: selectedService,
+        meetGreetEpochDay: mgEpochDay, meetGreetStartMinute: mgStartMin, meetGreetEndMinute: mgEndMin,
+        createdAt: fs.serverTimestamp(), updatedAt: fs.serverTimestamp()
+      };
+      if (slotWin) {
+        holdPayload.slotStartMinute = slotWin.startMin;
+        holdPayload.slotEndMinute = slotWin.endMin;
+      }
+
       const batch = fs.writeBatch(db);
       batch.set(fs.doc(db, "public_booking_requests", reqId), payload);
-      batch.set(fs.doc(db, "public_calendars", OWNER_UID, "holds", reqId), {
-        ownerUid: OWNER_UID, requestId: reqId, startDateEpochDay: selStart, endDateEpochDay: selEnd,
-        status: "HELD", holdExpiresAtMs, createdAt: fs.serverTimestamp(), updatedAt: fs.serverTimestamp()
-      });
+      batch.set(fs.doc(db, "public_calendars", OWNER_UID, "holds", reqId), holdPayload);
       await batch.commit();
 
-      activeBooking = { id: reqId, token, clientName: payload.clientName, homeAddress: payload.meetGreetLocation,
-        startDateEpochDay: selStart, endDateEpochDay: selEnd, meetGreetLabel: mgLabel, holdExpiresAtMs, status: "MEET_GREET_HELD" };
+      activeBooking = {
+        id: reqId, token, clientName: payload.clientName,
+        startDateEpochDay: payload.startDateEpochDay, endDateEpochDay: payload.endDateEpochDay,
+        serviceType: selectedService, travelSit: isTravelSit,
+        slotStartMinute: slotWin ? slotWin.startMin : null,
+        slotEndMinute: slotWin ? slotWin.endMin : null,
+        meetGreetLabel: mgLabel, holdExpiresAtMs, status: "MEET_GREET_HELD"
+      };
       saveLocalBooking(activeBooking);
       $("stepChip2").classList.add("done");
-      showResult(box, "ok", `<strong>Request sent and dates held!</strong><br/>
-        Your stay (<strong>${fmtDay(selStart)} – ${fmtDay(selEnd)}</strong>) is held until <strong>${new Date(holdExpiresAtMs).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</strong>.
+      const summaryLabel = slotWin
+        ? `${serviceLabel(selectedService)} on ${fmtDay(selStart)} (${fmtMin(slotWin.startMin)} – ${fmtMin(slotWin.endMin)})`
+        : `${fmtDay(selStart)} – ${fmtDay(selEnd)}`;
+      showResult(box, "ok", `<strong>Request sent and time held!</strong><br/>
+        Your <strong>${escapeHtml(summaryLabel)}</strong> is held until <strong>${new Date(holdExpiresAtMs).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</strong>.
         I'll confirm our Meet &amp; Greet on <strong>${escapeHtml(mgLabel)}</strong> by phone or email.<br/>
         After we meet, open <strong>My Booking</strong> (or the link in my email) and tap <strong>Book Me!</strong><br/>
         <span style="font-size:14px;">Your Booking ID: ${escapeHtml(reqId)}. Your passcode is saved on this device.</span>`);
@@ -1429,32 +1934,43 @@
   /* ---------- My Booking & Cancellation Policy Preview ---------- */
   function describeCancellationPolicy(booking, atMs = Date.now()) {
     if (!booking || typeof booking.startDateEpochDay !== "number") {
-      return "Tess will review your cancellation request and confirm whether a deposit refund applies.";
+      return "Your calendar dates will switch to Pending while Tess reviews your cancellation request and confirms any deposit refund.";
     }
     const cancelEp = localEpochOf(new Date(atMs));
     const daysBefore = booking.startDateEpochDay - cancelEp;
     const nights = Math.max(1, (booking.endDateEpochDay || booking.startDateEpochDay) - booking.startDateEpochDay);
     const hasHoliday = holidayNightsIn(booking.startDateEpochDay, booking.endDateEpochDay || (booking.startDateEpochDay + 1)) > 0;
+    const isTravel = Boolean(booking.travelSit);
     const prior = booking.cancelPriorStatus || booking.status;
+    const emergencyHint = " If this is a true emergency, please mention it in your note so Tess can review with care.";
     if (prior !== "CONFIRMED" && prior !== "INFO_CARD_SUBMITTED") {
-      return "No deposit paid yet (Meet & Greet hold) — no refund needed. Once Tess accepts, your held dates reopen.";
+      return "No deposit paid yet (Meet & Greet hold) — no refund needed. Your dates stay Pending until Tess confirms and reopens them.";
     }
     if (hasHoliday) {
-      return "Holiday stay policy: deposit is non-refundable once paid (no refund needed; nothing more owed).";
+      return "Holiday stay policy: your 50% deposit is non-refundable once paid (nothing else owed)." + (isTravel ? " Booked flights or travel tickets are also non-refundable." : "") + emergencyHint;
+    }
+    if (isTravel) {
+      if (daysBefore >= 30) {
+        return `Travel sit cancelled ${daysBefore} days ahead (30+ days) — your sitting deposit is eligible for a full refund or future stay credit once Tess confirms. Any flights or tickets already booked remain non-refundable.`;
+      }
+      if (nights > 7) {
+        return `Travel sit cancelled ${Math.max(0, daysBefore)} day(s) ahead (<30 days, ${nights} nights) — Tess keeps 50% of the first 7 nights and refunds the rest of your sitting deposit. Booked flights or tickets remain non-refundable.` + emergencyHint;
+      }
+      return `Travel sit cancelled ${Math.max(0, daysBefore)} day(s) ahead (<30 days) — the 50% sitting deposit is kept per policy (nothing else owed); booked flights or tickets remain non-refundable.` + emergencyHint;
     }
     if (daysBefore >= 14) {
-      return `Cancelled ${daysBefore} days early (14+ days) — Refund Needed: your deposit is eligible for a full refund or future stay credit once Tess confirms.`;
+      return `Cancelled ${daysBefore} days early (14+ days) — your 50% deposit is eligible for a full refund or future stay credit once Tess confirms.`;
     }
     if (nights > 7) {
-      return `Cancelled ${Math.max(0, daysBefore)} day(s) before a ${nights}-night stay — Partial Refund Needed: Tess keeps 50% of the first 7 nights and refunds the rest of your deposit.`;
+      return `Cancelled ${Math.max(0, daysBefore)} day(s) before a ${nights}-night stay — Tess keeps 50% of the first 7 nights and refunds the rest of your deposit.` + emergencyHint;
     }
-    return `Cancelled ${Math.max(0, daysBefore)} day(s) before stay (<14 days) — No Refund Needed: deposit (50%) is kept per policy; nothing more is owed.`;
+    return `Cancelled ${Math.max(0, daysBefore)} day(s) before stay (<14 days) — the 50% deposit is kept per policy; nothing else is owed.` + emergencyHint;
   }
 
-  function renderMyBookingView(openIntake = false) {
+  function renderMyBookingView() {
     const card = $("activeBookingCard");
     if (!activeBooking) {
-      $("noBookingCard").classList.remove("hidden"); card.classList.add("hidden"); $("intakeCard").classList.add("hidden");
+      $("noBookingCard").classList.remove("hidden"); card.classList.add("hidden");
       card.classList.remove("card-cancelled");
       return;
     }
@@ -1462,8 +1978,13 @@
     const isCancelPending = activeBooking.status === "CANCEL_REQUESTED";
     $("noBookingCard").classList.add("hidden"); card.classList.remove("hidden");
     card.classList.toggle("card-cancelled", isCancelled);
-    const range = activeBooking.startDateEpochDay ? `${fmtDay(activeBooking.startDateEpochDay)} – ${fmtDay(activeBooking.endDateEpochDay)}` : "Your requested stay";
-    const headlineBase = activeBooking.clientName ? `${activeBooking.clientName}'s stay` : "Your pet sitting booking";
+    const svc = activeBooking.serviceType || "OVERNIGHT";
+    const range = activeBooking.startDateEpochDay
+      ? (svc !== "OVERNIGHT" && typeof activeBooking.slotStartMinute === "number" && typeof activeBooking.slotEndMinute === "number"
+        ? `${serviceLabel(svc)} · ${fmtDay(activeBooking.startDateEpochDay)} (${fmtMin(activeBooking.slotStartMinute)} – ${fmtMin(activeBooking.slotEndMinute)})`
+        : `${fmtDay(activeBooking.startDateEpochDay)} – ${fmtDay(activeBooking.endDateEpochDay)}`)
+      : "Your requested booking";
+    const headlineBase = activeBooking.clientName ? `${activeBooking.clientName}'s booking` : "Your pet sitting booking";
     const cancelBadgeLabel = {
       CANCELLED_REFUND_PENDING: "Cancelled · Refund Pending",
       CANCELLED_REFUNDED: "Cancelled · Refunded",
@@ -1479,10 +2000,9 @@
         ? `<span class="badge-cancelled" style="background:#FFF3CD;color:#7A5300;border-color:#E5C158;">Cancellation Pending</span>`
         : "";
     $("mbHeadline").innerHTML = escapeHtml(headlineBase) + badgeHtml;
-    $("mbDetails").textContent = `Dates: ${range}` + (activeBooking.meetGreetLabel ? ` · Meet & Greet: ${activeBooking.meetGreetLabel}` : "") +
+    $("mbDetails").textContent = `Schedule: ${range}` + (activeBooking.meetGreetLabel ? ` · Meet & Greet: ${activeBooking.meetGreetLabel}` : "") +
       (activeBooking.holdExpiresAtMs && activeBooking.status === "MEET_GREET_HELD" ? ` · Held until ${new Date(activeBooking.holdExpiresAtMs).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : "");
     $("mbCodeDisplay").textContent = `Booking ID: ${activeBooking.id}`;
-    if (activeBooking.homeAddress && !$("inAddress").value) $("inAddress").value = activeBooking.homeAddress;
 
     const banner = $("mbStatusBanner");
     const cancelWrap = $("mbCancelWrap");
@@ -1496,21 +2016,21 @@
     }
 
     if (isCancelPending) {
-      $("mbDecisionBox").classList.add("hidden"); $("intakeCard").classList.add("hidden");
+      $("mbDecisionBox").classList.add("hidden");
       const when = activeBooking.clientCancelledAtMillis
         ? new Date(activeBooking.clientCancelledAtMillis).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })
         : "just now";
       banner.className = "callout warn";
       banner.innerHTML = `<strong>Cancellation requested on ${escapeHtml(when)} — awaiting Tess's confirmation.</strong><br/>${escapeHtml(describeCancellationPolicy(activeBooking, activeBooking.clientCancelledAtMillis || Date.now()))}<br/><span style="font-size:13.5px;">This page updates automatically as soon as Tess approves or declines in her app.</span>`;
     } else if (activeBooking.status === "CANCELLED_BY_SITTER") {
-      $("mbDecisionBox").classList.add("hidden"); $("intakeCard").classList.add("hidden");
+      $("mbDecisionBox").classList.add("hidden");
       banner.className = "callout";
       banner.innerHTML = `<strong>Cancelled — Dates Released.</strong> This request was removed or updated by Tess, so those dates have been released back to the calendar. Need new dates? Tap below to start a fresh request, or call/text <a href="tel:${CONFIG.phoneHref}">${CONFIG.phoneDisplay}</a>.`;
       $("mbMailActions").innerHTML = `<button type="button" id="btnClearCancelled" class="btn btn-blue">Clear &amp; pick new dates</button>`;
       $("mbMailActions").classList.remove("hidden");
       $("btnClearCancelled").onclick = () => { activeBooking = null; saveLocalBooking(null); renderMyBookingView(); showTab("book", { focus: false }); };
     } else if (isCancelled) {
-      $("mbDecisionBox").classList.add("hidden"); $("intakeCard").classList.add("hidden");
+      $("mbDecisionBox").classList.add("hidden");
       const detailText = {
         CANCELLED_REFUND_PENDING: "Your cancellation is approved and your dates are reopened. Tess is processing your deposit refund and will update this status to Refunded as soon as it is sent.",
         CANCELLED_REFUNDED: "Your cancellation is complete, your dates have been released, and Tess has confirmed your refund was sent.",
@@ -1525,15 +2045,15 @@
       $("mbMailActions").classList.remove("hidden");
       $("btnClearClientCancel").onclick = () => { activeBooking = null; saveLocalBooking(null); renderMyBookingView(); showTab("book", { focus: false }); };
     } else if (activeBooking.status === "CONFIRMED") {
-      $("mbDecisionBox").classList.add("hidden"); $("intakeCard").classList.add("hidden");
+      $("mbDecisionBox").classList.add("hidden");
       banner.className = "callout ok";
       banner.innerHTML = (activeBooking.cancelDeclinedNotice ? "<strong>Cancellation declined by Tess — your stay remains active!</strong> Call or text Tess if you still need to adjust dates.<br/>" : "") +
         "<strong>Staycation Confirmed!</strong> Your dates are officially locked in on Tess's calendar. Have a wonderful trip — daily pet photos coming your way!";
-    } else if (activeBooking.status === "INFO_CARD_SUBMITTED") {
-      $("mbDecisionBox").classList.add("hidden"); $("intakeCard").classList.add("hidden");
+    } else if (activeBooking.status === "CLIENT_WANTS_TO_BOOK" || activeBooking.status === "INFO_CARD_SUBMITTED") {
+      $("mbDecisionBox").classList.add("hidden");
       banner.className = "callout ok";
       banner.innerHTML = (activeBooking.cancelDeclinedNotice ? "<strong>Cancellation declined by Tess — your stay remains active!</strong><br/>" : "") +
-        `<strong>Pet care card received!</strong> I have everything I need. Your dates are confirmed once your ${CONFIG.depositPct}% deposit is received. Have a wonderful trip!`;
+        `<strong>Yay! Tess has been notified that you tapped Book Me!</strong> Your dates remain held while she confirms your ${CONFIG.depositPct}% deposit and locks in your stay on her calendar. All private home, vet, and pet care details stay safely in Tess's app from your Meet &amp; Greet.`;
     } else {
       $("mbDecisionBox").classList.remove("hidden");
       if (activeBooking.cancelDeclinedNotice) {
@@ -1542,7 +2062,6 @@
       } else {
         banner.className = "callout hidden";
       }
-      $("intakeCard").classList.toggle("hidden", !(openIntake || activeBooking.status === "CLIENT_WANTS_TO_BOOK"));
       return;
     }
   }
@@ -1564,7 +2083,10 @@
       const cancelMs = Date.now();
       const priorStatus = activeBooking.status || "MEET_GREET_HELD";
       const cleanReason = (reasonText || "").trim().slice(0, 480) || "Cancelled by client on website";
-      await fs.updateDoc(fs.doc(db, "public_booking_requests", activeBooking.id), {
+      const reqRef = fs.doc(db, "public_booking_requests", activeBooking.id);
+      const holdRef = fs.doc(db, "public_calendars", OWNER_UID, "holds", activeBooking.id);
+      const batch = fs.writeBatch(db);
+      batch.update(reqRef, {
         status: "CANCEL_REQUESTED",
         clientCancelledAtMillis: cancelMs,
         clientCancelReason: cleanReason,
@@ -1574,12 +2096,49 @@
         tokenProof: activeBooking.token,
         updatedAt: fs.serverTimestamp()
       });
+
+      const existingHold = liveHoldDocs.get(activeBooking.id);
+      let optimisticHold = null;
+      if (existingHold) {
+        batch.update(holdRef, {
+          status: "CANCEL_PENDING",
+          updatedAt: fs.serverTimestamp()
+        });
+        optimisticHold = Object.assign({}, existingHold, { status: "CANCEL_PENDING" });
+      } else if (typeof activeBooking.startDateEpochDay === "number") {
+        const endEp = typeof activeBooking.endDateEpochDay === "number"
+          ? Math.max(activeBooking.startDateEpochDay, activeBooking.endDateEpochDay)
+          : activeBooking.startDateEpochDay;
+        const holdKind = activeBooking.serviceType || "OVERNIGHT";
+        const newHold = {
+          ownerUid: OWNER_UID,
+          requestId: activeBooking.id,
+          startDateEpochDay: activeBooking.startDateEpochDay,
+          endDateEpochDay: endEp,
+          status: "CANCEL_PENDING",
+          holdKind,
+          createdAt: fs.serverTimestamp(),
+          updatedAt: fs.serverTimestamp()
+        };
+        if (typeof activeBooking.slotStartMinute === "number" && typeof activeBooking.slotEndMinute === "number") {
+          newHold.slotStartMinute = activeBooking.slotStartMinute;
+          newHold.slotEndMinute = activeBooking.slotEndMinute;
+        }
+        batch.set(holdRef, newHold);
+        optimisticHold = newHold;
+      }
+
+      await batch.commit();
+      if (optimisticHold) {
+        liveHoldDocs.set(activeBooking.id, optimisticHold);
+      }
       activeBooking.cancelPriorStatus = priorStatus;
       activeBooking.clientCancelledAtMillis = cancelMs;
       activeBooking.cancelDeclinedNotice = false;
       activeBooking.status = "CANCEL_REQUESTED";
       saveLocalBooking(activeBooking);
       $("mbCancelReason").value = "";
+      rebuildCalendarFromSources();
       renderMyBookingView();
       banner.focus();
     } catch (err) {
@@ -1600,7 +2159,21 @@
     const id = $("lookupId").value.trim(), token = $("lookupToken").value.trim(), err = $("lookupError");
     if (!id || token.length < 16) { err.textContent = "Please enter both your Booking ID and passcode from my email."; err.classList.remove("hidden"); $(id ? "lookupToken" : "lookupId").focus(); return; }
     err.classList.add("hidden");
-    activeBooking = { id, token, status: "MEET_GREET_HELD" }; saveLocalBooking(activeBooking); renderMyBookingView();
+    const hold = liveHoldDocs.get(id);
+    activeBooking = {
+      id,
+      token,
+      status: hold?.status === "CANCEL_PENDING" ? "CANCEL_REQUESTED" : "MEET_GREET_HELD",
+      startDateEpochDay: typeof hold?.startDateEpochDay === "number" ? hold.startDateEpochDay : undefined,
+      endDateEpochDay: typeof hold?.endDateEpochDay === "number" ? hold.endDateEpochDay : undefined,
+      serviceType: hold?.holdKind || "OVERNIGHT",
+      slotStartMinute: typeof hold?.slotStartMinute === "number" ? hold.slotStartMinute : null,
+      slotEndMinute: typeof hold?.slotEndMinute === "number" ? hold.slotEndMinute : null,
+      holdExpiresAtMs: typeof hold?.holdExpiresAtMs === "number" ? hold.holdExpiresAtMs : undefined
+    };
+    saveLocalBooking(activeBooking);
+    reconcileActiveBookingWithLiveSync();
+    renderMyBookingView();
   };
 
   async function handleClientDecision(isBook) {
@@ -1620,10 +2193,8 @@
       });
       activeBooking.status = "CLIENT_WANTS_TO_BOOK"; saveLocalBooking(activeBooking);
       $("stepChip3").classList.add("done");
-      renderMyBookingView(true);
-      banner.className = "callout ok";
-      banner.innerHTML = "<strong>Yay! I've been notified that you tapped Book Me!</strong> Please fill out your pet care card below.";
-      $("intakeCard").scrollIntoView({ block: "start" }); $("inAddress").focus({ preventScroll: true });
+      renderMyBookingView();
+      banner.focus();
     } catch (err) {
       console.error(err);
       banner.className = "callout warn"; banner.setAttribute("role", "alert");
@@ -1633,128 +2204,6 @@
   }
   $("btnBookMe").onclick = () => handleClientDecision(true);
   $("btnMaybeNext").onclick = () => handleClientDecision(false);
-
-  /* ---------- Pet care card ---------- */
-  const petsContainer = $("petsContainer");
-  let petCount = 0;
-  function addPetRow() {
-    petCount++;
-    const n = petCount;
-    const fsEl = document.createElement("fieldset");
-    fsEl.className = "pet-item";
-    fsEl.innerHTML = `
-      <legend>Pet ${n}</legend>
-      <div class="row2">
-        <div><label for="p${n}-name">Name ${n === 1 ? '<span class="req" aria-hidden="true">*</span>' : ""}</label><input id="p${n}-name" class="p-name" ${n === 1 ? "required" : ""} maxlength="80" /></div>
-        <div><label for="p${n}-breed">Species &amp; breed</label><input id="p${n}-breed" class="p-breed" maxlength="80" placeholder="Dog · Dachshund mix" /></div>
-      </div>
-      <div class="row2">
-        <div><label for="p${n}-age">Age</label><input id="p${n}-age" class="p-age" maxlength="38" /></div>
-        <div><label for="p${n}-allergies">Allergies &amp; health conditions</label><input id="p${n}-allergies" class="p-allergies" maxlength="480" /></div>
-      </div>
-      <label for="p${n}-feeding">Feeding (what, how much, when)</label>
-      <input id="p${n}-feeding" class="p-feeding" maxlength="480" placeholder="1 cup kibble at 7 am and 6 pm" />
-      <label for="p${n}-meds">Medications (name, dose, time, how to give; no injections)</label>
-      <input id="p${n}-meds" class="p-meds" maxlength="480" />
-      <label for="p${n}-quirks">Routine, quirks, fears &amp; triggers</label>
-      <input id="p${n}-quirks" class="p-quirks" maxlength="480" />`;
-    petsContainer.appendChild(fsEl);
-    return fsEl;
-  }
-  addPetRow();
-  $("addPetBtn").onclick = () => { const f = addPetRow(); f.querySelector(".p-name").focus(); };
-
-  const photoGrid = $("photoGrid");
-  const uploadedPhotos = [];
-  function resizeImage(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const scale = Math.min(1, 520 / Math.max(img.width, img.height));
-          const c = document.createElement("canvas");
-          c.width = Math.max(1, Math.round(img.width * scale)); c.height = Math.max(1, Math.round(img.height * scale));
-          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-          let q = 0.78, url = c.toDataURL("image/jpeg", q);
-          while (url.length > 225000 && q > 0.35) { q -= 0.1; url = c.toDataURL("image/jpeg", q); }
-          resolve(url);
-        };
-        img.onerror = reject; img.src = reader.result;
-      };
-      reader.onerror = reject; reader.readAsDataURL(file);
-    });
-  }
-  function renderPhotos() {
-    photoGrid.innerHTML = "";
-    uploadedPhotos.forEach((item, idx) => {
-      const card = document.createElement("div");
-      card.className = "photo-card";
-      card.innerHTML = `
-        <div class="photo-wrap"><img src="${item.dataUrl}" alt="" /><div class="photo-banner" aria-hidden="true">${escapeHtml(item.petName || "Pet name")}</div></div>
-        <div class="photo-meta">
-          <label class="sr-only" for="ph${idx}">Pet name for photo ${idx + 1}</label>
-          <input id="ph${idx}" type="text" maxlength="60" placeholder="Pet's name" value="${escapeHtml(item.petName)}" />
-          <button type="button" class="remove-btn" aria-label="Remove photo ${idx + 1}${item.petName ? " of " + escapeHtml(item.petName) : ""}">Remove</button>
-        </div>`;
-      const input = card.querySelector("input"), banner = card.querySelector(".photo-banner"), img = card.querySelector("img");
-      img.alt = item.petName ? `Photo of ${item.petName}` : `Pet photo ${idx + 1}`;
-      input.addEventListener("input", () => { item.petName = input.value; banner.textContent = input.value.trim() || "Pet name"; img.alt = input.value.trim() ? `Photo of ${input.value.trim()}` : `Pet photo ${idx + 1}`; });
-      card.querySelector(".remove-btn").onclick = () => { uploadedPhotos.splice(idx, 1); renderPhotos(); $("photoFiles").focus(); };
-      photoGrid.appendChild(card);
-    });
-  }
-  $("photoFiles").addEventListener("change", async (e) => {
-    const files = Array.from(e.target.files || []).slice(0, 12 - uploadedPhotos.length);
-    for (const f of files) {
-      try { uploadedPhotos.push({ petName: petsContainer.querySelector(".p-name")?.value?.trim() || "", dataUrl: await resizeImage(f) }); } catch {}
-    }
-    e.target.value = ""; renderPhotos();
-  });
-
-  $("intakeForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (!activeBooking) return;
-    const out = $("intakeResult");
-    const bad = firstInvalid(e.target);
-    if (bad) { showResult(out, "error", `Please check: ${escapeHtml(labelText(bad))}.`, false); return; }
-    const btn = $("intakeSubmit"); btn.disabled = true; btn.textContent = "Saving your pet care card…";
-    try {
-      const { fs, db } = await getDb();
-      const v = (id) => $(id).value.trim();
-      const pets = [...petsContainer.querySelectorAll(".pet-item")].map(el => {
-        const parts = el.querySelector(".p-breed").value.trim().split("·").map(x => x.trim());
-        return {
-          name: el.querySelector(".p-name").value.trim(), species: parts[0] || "Pet", breed: parts.slice(1).join(" · "),
-          age: el.querySelector(".p-age").value.trim(), allergies: el.querySelector(".p-allergies").value.trim(),
-          feeding: el.querySelector(".p-feeding").value.trim(), meds: el.querySelector(".p-meds").value.trim(),
-          quirks: el.querySelector(".p-quirks").value.trim()
-        };
-      }).filter(p => p.name);
-      await fs.updateDoc(fs.doc(db, "public_booking_requests", activeBooking.id), {
-        status: "INFO_CARD_SUBMITTED",
-        address: v("inAddress"), entryNotes: v("inEntry"), emergencyContact: v("inEmergency"),
-        vetName: v("inVetName"), vetPhone: v("inVetPhone"), vetEmail: v("inVetEmail"), emergencyVet: v("inEmergencyVet"),
-        suppliesLocation: v("inSupplies"), houseRules: v("inHouseRules"), houseTasks: v("inHouseTasks"),
-        updatePreference: v("inUpdates"), careNotes: v("inCareNotes"), pets,
-        cardPolicyAccepted: true, vetAuthorization: true, policyVersion: "2026-12",
-        tokenProof: activeBooking.token, updatedAt: fs.serverTimestamp()
-      });
-      for (let i = 0; i < uploadedPhotos.length; i++) {
-        const ph = uploadedPhotos[i];
-        await fs.setDoc(fs.doc(db, "public_booking_requests", activeBooking.id, "pet_photos", "photo_" + Date.now() + "_" + i), {
-          ownerUid: OWNER_UID, petName: (ph.petName || pets[i]?.name || "Pet " + (i + 1)).trim().slice(0, 80),
-          imageDataUrl: ph.dataUrl, sortOrder: i, tokenProof: activeBooking.token, createdAt: fs.serverTimestamp()
-        });
-      }
-      activeBooking.status = "INFO_CARD_SUBMITTED"; saveLocalBooking(activeBooking);
-      renderMyBookingView();
-      $("mbStatusBanner").focus();
-    } catch (err) {
-      console.error(err);
-      showResult(out, "error", `Your card didn't save. Please try again, or email <a href="mailto:${CONFIG.contactEmail}">${CONFIG.contactEmail}</a>.`);
-    } finally { btn.disabled = false; btn.textContent = "Submit pet care card"; }
-  });
 
   /* ---------- Share & Print ---------- */
   const shareUrl = CONFIG.siteUrl;
@@ -1798,8 +2247,65 @@
     NAP: { emoji: "💤", label: "Nap Attack" },
     MEDS: { emoji: "💊", label: "Meds Given" },
     PLAY: { emoji: "🎾", label: "Playtime" },
-    SILLY: { emoji: "✨", label: "Silly Moment" }
+    SILLY: { emoji: "✨", label: "Silly Moment" },
+    FUN_FACT: { emoji: "📌", label: "Fun Fact" }
   };
+
+  const SAFE_IMG_DATA_RE = /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+  function safeImageDataUrl(val) {
+    return (typeof val === "string" && val.length <= 360000 && SAFE_IMG_DATA_RE.test(val)) ? val : "";
+  }
+
+  function stickyClassOf(col) {
+    if (col === "PINK") return "sticky-pink";
+    if (col === "MINT") return "sticky-mint";
+    if (col === "BLUE") return "sticky-blue";
+    return "sticky-yellow";
+  }
+
+  function renderStickyHtml(e, petNames, idx) {
+    const safeImg = safeImageDataUrl(e.photoDataUrl);
+    const tiltCls = idx % 2 === 1 ? " tilt-r" : "";
+    const photoHtml = safeImg
+      ? `<figure class="sticky-polaroid"><img src="${safeImg}" alt="${escapeHtml(e.photoCaption || (petNames + " fun fact photo"))}" loading="lazy" />${e.photoCaption ? `<figcaption>${escapeHtml(e.photoCaption)}</figcaption>` : ""}</figure>`
+      : "";
+    return `<article class="sticky-note ${stickyClassOf(e.stickyColor)}${tiltCls}">
+      <span class="sticky-tape" aria-hidden="true"></span>
+      <div class="sticky-head">📌 Fun Fact · ${escapeHtml(fmtEntryTime(e.sentAtMillis))}</div>
+      ${photoHtml}
+      <p class="sticky-body">${escapeHtml(e.message || "")}</p>
+    </article>`;
+  }
+
+  function renderRxPadHtml(e, petNames) {
+    const safeImg = safeImageDataUrl(e.photoDataUrl);
+    const med = e.rxMedication || e.message || "Medication administered";
+    const given = e.rxGivenTime || fmtEntryTime(e.sentAtMillis);
+    const beh = e.rxBehaviorNote
+      ? `<div class="rx-notes"><strong>Behavior, Appetite &amp; Reaction Notes</strong>${escapeHtml(e.rxBehaviorNote)}</div>`
+      : "";
+    const photoHtml = safeImg
+      ? `<figure class="sms-photo" style="margin-top:4px;"><img src="${safeImg}" alt="${escapeHtml(e.photoCaption || (petNames + " medication check-in photo"))}" loading="lazy" />${e.photoCaption ? `<figcaption>${escapeHtml(e.photoCaption)}</figcaption>` : ""}</figure>`
+      : "";
+    return `<article class="rx-pad">
+      <div class="rx-head">
+        <span class="rx-head-title">Staycation Medication &amp; Care Log</span>
+        <span class="rx-head-sub">Patient: ${escapeHtml(petNames)} · ${escapeHtml(fmtEntryTime(e.sentAtMillis))}</span>
+      </div>
+      <div class="rx-body">
+        <div class="rx-top">
+          <span class="rx-symbol" aria-hidden="true">℞</span>
+          <div class="rx-fields">
+            <div class="rx-row"><span class="rx-label">Medication &amp; Dose</span><span class="rx-val">${escapeHtml(med)}</span></div>
+            <div class="rx-row"><span class="rx-label">Time Administered</span><span class="rx-val">${escapeHtml(given)}</span></div>
+          </div>
+        </div>
+        ${beh}
+        ${photoHtml}
+        <div class="rx-foot"><span class="rx-verified">✓ Administered &amp; Verified</span><span class="rx-sig">Signed: Tess Devillier</span></div>
+      </div>
+    </article>`;
+  }
 
   function fmtEntryTime(ms) {
     if (!ms) return "Just now";
@@ -1826,20 +2332,28 @@
   function renderStaycationPortal() {
     const p = activePortalData;
     if (!p) return;
-    $("diaryTitle").textContent = `${p.petNames || "Your Pet"}'s Staycation`;
+    const petLabel = p.petNames || "Your Pet";
+    $("diaryTitle").textContent = `${petLabel}'s Staycation`;
     $("diarySubtitle").textContent = `${p.clientName || "Pet Parent"} · ${p.dateRangeLabel || "Current Stay"}`;
 
     const chronological = activePortalEntries.slice().sort((a, b) => (a.sentAtMillis || 0) - (b.sentAtMillis || 0));
     const newestFirst = chronological.slice().reverse();
 
-    // 1. Live Texts view
+    // 1. Live Texts view (with Sticky Notes & Rx Med Slips inline)
     if (!chronological.length) {
-      $("diaryViewTexts").innerHTML = `<div class="callout">Tess just opened <strong>${escapeHtml(p.petNames || "your pet")}'s</strong> private Staycation Page! Live text updates and photos will pop in right here as soon as she sends the first check-in.</div>`;
+      $("diaryViewTexts").innerHTML = `<div class="callout">Tess just opened <strong>${escapeHtml(petLabel)}'s</strong> private Staycation Page! Live text updates, fun-fact sticky notes, medication slips, and photos will pop in right here as soon as she sends the first check-in.</div>`;
     } else {
-      $("diaryViewTexts").innerHTML = `<div class="sms-thread">${chronological.map(e => {
+      $("diaryViewTexts").innerHTML = `<div class="sms-thread">${chronological.map((e, idx) => {
+        if (e.entryKind === "STICKY_NOTE") {
+          return renderStickyHtml(e, petLabel, idx);
+        }
+        if (e.entryKind === "RX_PAD") {
+          return `<div class="sms-row" style="max-width:100%;">${renderRxPadHtml(e, petLabel)}</div>`;
+        }
         const tm = TAG_META[e.tag] || TAG_META.UPDATE;
-        const photoHtml = e.photoDataUrl
-          ? `<figure class="sms-photo"><img src="${escapeHtml(e.photoDataUrl)}" alt="${escapeHtml(e.photoCaption || (p.petNames + " staycation photo"))}" loading="lazy" />${e.photoCaption ? `<figcaption>${escapeHtml(e.photoCaption)}</figcaption>` : ""}</figure>`
+        const safeImg = safeImageDataUrl(e.photoDataUrl);
+        const photoHtml = safeImg
+          ? `<figure class="sms-photo"><img src="${safeImg}" alt="${escapeHtml(e.photoCaption || (petLabel + " staycation photo"))}" loading="lazy" />${e.photoCaption ? `<figcaption>${escapeHtml(e.photoCaption)}</figcaption>` : ""}</figure>`
           : "";
         return `<div class="sms-row"><div class="sms-bubble">
           <div class="sms-meta"><span>${tm.emoji} ${escapeHtml(tm.label)}</span><span>·</span><span>${escapeHtml(fmtEntryTime(e.sentAtMillis))}</span></div>
@@ -1854,9 +2368,16 @@
       ? `<div class="petspace-stat"><strong>🎵 Staycation Song</strong><span>${escapeHtml(p.favoriteSong)}</span></div>`
       : "";
     const postsHtml = newestFirst.length
-      ? `<div class="tumblr-grid">${newestFirst.map(e => {
+      ? `<div class="tumblr-grid">${newestFirst.map((e, idx) => {
+          if (e.entryKind === "STICKY_NOTE") {
+            return renderStickyHtml(e, petLabel, idx);
+          }
+          if (e.entryKind === "RX_PAD") {
+            return renderRxPadHtml(e, petLabel);
+          }
           const tm = TAG_META[e.tag] || TAG_META.UPDATE;
-          const img = e.photoDataUrl ? `<img src="${escapeHtml(e.photoDataUrl)}" alt="${escapeHtml(e.photoCaption || "Staycation scrapbook photo")}" loading="lazy" />` : "";
+          const safeImg = safeImageDataUrl(e.photoDataUrl);
+          const img = safeImg ? `<img src="${safeImg}" alt="${escapeHtml(e.photoCaption || "Staycation scrapbook photo")}" loading="lazy" />` : "";
           const cap = e.photoCaption ? `<div style="font-family:'Caveat',cursive;font-size:20px;color:#3B342B;">${escapeHtml(e.photoCaption)}</div>` : "";
           return `<article class="tumblr-post">
             <span class="tumblr-tag">${tm.emoji} ${escapeHtml(tm.label)}</span>
@@ -1865,7 +2386,7 @@
             <div class="tumblr-date">${escapeHtml(fmtEntryTime(e.sentAtMillis))}</div>
           </article>`;
         }).join("")}</div>`
-      : `<p class="sub" style="margin-top:12px;">Scrapbook photos and journal notes from Tess will appear here live!</p>`;
+      : `<p class="sub" style="margin-top:12px;">Scrapbook photos, sticky notes, and journal posts from Tess will appear here live!</p>`;
 
     $("diaryViewPetspace").innerHTML = `
       <div class="petspace-shell">
@@ -1882,7 +2403,9 @@
       </div>`;
 
     // 3. Vintage Staycation Gazette Digital Newsletter view
-    const photoEntries = chronological.filter(e => e.photoDataUrl);
+    const photoEntries = chronological.filter(e => Boolean(safeImageDataUrl(e.photoDataUrl)));
+    const stickyEntries = chronological.filter(e => e.entryKind === "STICKY_NOTE");
+    const rxEntries = chronological.filter(e => e.entryKind === "RX_PAD");
     if (!p.newsletterPublished) {
       $("diaryViewGazette").innerHTML = `
         <div class="gazette-paper">
@@ -1891,7 +2414,7 @@
             <h4 class="gazette-title">The ${escapeHtml(p.petNames || "Pet")} Gazette</h4>
             <p class="gazette-sub">${escapeHtml(p.dateRangeLabel || "Current Staycation")}</p>
           </div>
-          <p class="sub" style="text-align:center;font-size:15.5px;">Tess is gathering all of <strong>${escapeHtml(p.petNames || "your pet")}'s</strong> cutest photos and check-ins! At the end of the staycation, she'll press publish and your printable keepsake Digital Newsletter will appear right here.</p>
+          <p class="sub" style="text-align:center;font-size:15.5px;">Tess is gathering all of <strong>${escapeHtml(petLabel)}'s</strong> cutest photos, fun facts, and check-ins! At the end of the staycation, she'll press publish and your printable keepsake Digital Newsletter will appear right here.</p>
         </div>`;
     } else {
       const paragraphs = String(p.newsletterBody || "").split(/\n+/).map(s => s.trim()).filter(Boolean);
@@ -1899,8 +2422,14 @@
       const hlHtml = highlights.length
         ? `<div class="gazette-highlights"><h5>Staycation Highlights &amp; Superlatives</h5><ul>${highlights.map(h => `<li>${escapeHtml(h)}</li>`).join("")}</ul></div>`
         : "";
+      const stickiesHtml = stickyEntries.length
+        ? `<div class="gazette-stickies">${stickyEntries.slice(0, 6).map((e, idx) => renderStickyHtml(e, petLabel, idx)).join("")}</div>`
+        : "";
+      const rxHtml = rxEntries.length
+        ? `<div class="gazette-rx-box"><h5>℞ Medication &amp; Wellness Log</h5><ul class="gazette-rx-list">${rxEntries.map(e => `<li><strong>${escapeHtml(e.rxMedication || e.message || "Medication")}</strong> · Given ${escapeHtml(e.rxGivenTime || fmtEntryTime(e.sentAtMillis))}${e.rxBehaviorNote ? `<br/><span>${escapeHtml(e.rxBehaviorNote)}</span>` : ""}</li>`).join("")}</ul></div>`
+        : "";
       const galleryHtml = photoEntries.length
-        ? `<div class="gazette-photos">${photoEntries.slice(0, 8).map(e => `<figure><img src="${escapeHtml(e.photoDataUrl)}" alt="${escapeHtml(e.photoCaption || "Staycation photo")}" loading="lazy" />${e.photoCaption ? `<figcaption>${escapeHtml(e.photoCaption)}</figcaption>` : ""}</figure>`).join("")}</div>`
+        ? `<div class="gazette-photos">${photoEntries.slice(0, 8).map(e => `<figure><img src="${safeImageDataUrl(e.photoDataUrl)}" alt="${escapeHtml(e.photoCaption || "Staycation photo")}" loading="lazy" />${e.photoCaption ? `<figcaption>${escapeHtml(e.photoCaption)}</figcaption>` : ""}</figure>`).join("")}</div>`
         : "";
       $("diaryViewGazette").innerHTML = `
         <div id="diaryPrintActions" class="no-print" style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;">
@@ -1914,6 +2443,8 @@
           </div>
           ${hlHtml}
           <div class="gazette-body">${paragraphs.map(par => `<p>${escapeHtml(par)}</p>`).join("")}</div>
+          ${stickiesHtml}
+          ${rxHtml}
           ${galleryHtml}
           <div class="gazette-signoff">${escapeHtml(p.newsletterSignoff || ("With lots of belly rubs & love, Tess"))}</div>
         </article>`;
@@ -2019,7 +2550,7 @@
     if (!activeBooking || activeBooking.id !== reqIdParam) { activeBooking = { id: reqIdParam, token: tokenParam, status: "MEET_GREET_HELD" }; saveLocalBooking(activeBooking); }
     try { history.replaceState(null, "", location.pathname + "#my"); } catch {}   // keep the passcode out of history
     showTab("my", { keepUrl: true, focus: false });
-    if (mode === "intake") renderMyBookingView(true);
+    if (mode === "intake") renderMyBookingView();
     else handleClientDecision(actionParam === "book");
   } else {
     const h = (location.hash || "").replace("#", "");
@@ -2030,6 +2561,39 @@
   if (activePortalCode && !(mode === "diary" && portalParam)) {
     openStaycationPortal(activePortalCode, { userInitiated: false });
   }
+
+  /* ---------- Good to Know 4-Point Pop-Up Modal ---------- */
+  const policyModal = $("policyModal");
+  let lastPolicyTrigger = null;
+  function openPolicyModal(triggerEl) {
+    lastPolicyTrigger = triggerEl || document.activeElement;
+    policyModal.classList.remove("hidden");
+    $("policyModalClose").focus();
+  }
+  function closePolicyModal() {
+    if (policyModal.classList.contains("hidden")) return;
+    policyModal.classList.add("hidden");
+    if (lastPolicyTrigger && typeof lastPolicyTrigger.focus === "function") {
+      lastPolicyTrigger.focus();
+    }
+    lastPolicyTrigger = null;
+  }
+  document.querySelectorAll('[data-open-policy="true"]').forEach(el => {
+    el.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      openPolicyModal(el);
+    });
+  });
+  $("policyModalClose").addEventListener("click", closePolicyModal);
+  $("policyModalDone").addEventListener("click", closePolicyModal);
+  policyModal.addEventListener("click", (ev) => {
+    if (ev.target === policyModal) closePolicyModal();
+  });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && !policyModal.classList.contains("hidden")) {
+      closePolicyModal();
+    }
+  });
 
   loadCalendar();
 </script>
