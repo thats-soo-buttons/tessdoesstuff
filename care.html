@@ -191,6 +191,10 @@
   .callout.warn { background: var(--booked-bg); color: #7A2017; border-color: #EBB8AF; }
   .callout.ok { background: var(--ok-bg); color: var(--ok); border-color: #A9D5BB; }
   .callout.peach { background: var(--peach-soft); color: #5E3218; border-color: #F1CDB4; }
+  .card.card-cancelled { background: #F1ECE6; border-color: #CFC5B8; color: var(--muted); }
+  .card.card-cancelled h3 { color: var(--muted); text-decoration: line-through; }
+  .badge-cancelled { display: inline-block; background: #6A6259; color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 12.5px; font-weight: 700; margin-left: 8px; vertical-align: middle; text-decoration: none; }
+  .live-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--ok); margin-right: 6px; vertical-align: middle; }
   .estimate-box { margin-top: 12px; padding: 14px 15px; border-radius: 12px; background: var(--blue-soft); border: 1px solid #B9D5EB; }
   .estimate-box .total { display: block; color: var(--blue-dark); font-size: 22px; font-weight: 700; }
   .estimate-box ul { margin: 6px 0 0; padding-left: 18px; font-size: 14.5px; }
@@ -232,6 +236,57 @@
   .hidden { display: none !important; }
   footer { text-align: center; color: var(--muted); font-size: 14px; padding: 34px 16px 40px; }
 
+  /* ---------- Private Staycation Pet Diary, 2006 PetSpace/Tumblr & Gazette Newsletter ---------- */
+  .diary-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .live-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #E4F5EC; color: #165B3A; font-size: 12.5px; font-weight: 800; border: 1px solid #A8DFC3; }
+  .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #1D8F59; display: inline-block; }
+  .diary-mode-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 16px; }
+  .diary-mode-btn { flex: 1 1 140px; min-height: 46px; padding: 10px 14px; border-radius: 12px; border: 2px solid var(--border); background: #fff; color: var(--ink); font: 700 14.5px 'Quicksand', sans-serif; cursor: pointer; transition: background .15s, border-color .15s; }
+  .diary-mode-btn:hover { background: var(--sky-soft); border-color: var(--blue); }
+  .diary-mode-btn[aria-pressed="true"] { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+  /* Mode 1: Live Texts Feed */
+  .sms-thread { display: flex; flex-direction: column; gap: 12px; background: #F7F9FC; border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+  .sms-row { display: flex; flex-direction: column; align-items: flex-start; max-width: 88%; }
+  .sms-bubble { background: #fff; border: 1.5px solid #D3E1F4; border-radius: 18px 18px 18px 4px; padding: 12px 15px; box-shadow: 0 2px 6px rgba(20,50,90,.06); width: 100%; }
+  .sms-meta { font-size: 12.5px; font-weight: 700; color: var(--blue); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .sms-text { margin: 0; font-size: 15.5px; line-height: 1.5; color: var(--ink); white-space: pre-wrap; }
+  .sms-photo { margin-top: 10px; background: #FFFDF8; border: 1px solid #E2D9C5; border-radius: 10px; padding: 7px 7px 10px; box-shadow: 0 2px 6px rgba(0,0,0,.07); }
+  .sms-photo img { width: 100%; max-height: 360px; object-fit: cover; border-radius: 6px; display: block; }
+  .sms-photo figcaption { margin-top: 6px; font-family: 'Caveat', cursive; font-size: 20px; color: #3D352B; text-align: center; }
+
+  /* Mode 2: 2006 PetSpace / Tumblr Scrapbook */
+  .petspace-shell { background: repeating-linear-gradient(45deg, #FFF7FB 0 12px, #F3F8FF 12px 24px); border: 2px solid #2A5B9E; border-radius: 16px; padding: 16px; }
+  .petspace-banner { background: linear-gradient(90deg, #1E4D8C, #3B73B9); color: #fff; border-radius: 10px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .petspace-banner h4 { margin: 0; font-family: 'Caveat', cursive; font-size: 30px; letter-spacing: .3px; }
+  .petspace-online { background: #FFF2A6; color: #4A3400; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 6px; border: 1.5px dashed #8F6900; }
+  .petspace-profile { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 14px 0; }
+  .petspace-stat { background: #fff; border: 2px dashed #7AA5D9; border-radius: 12px; padding: 10px 12px; }
+  .petspace-stat strong { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--blue); margin-bottom: 3px; }
+  .tumblr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-top: 12px; }
+  .tumblr-post { background: #fff; border: 1.5px solid #CBD9EC; border-radius: 12px; padding: 12px; box-shadow: 3px 3px 0 #C7DCF4; display: flex; flex-direction: column; gap: 8px; }
+  .tumblr-post img { width: 100%; height: 200px; object-fit: cover; border-radius: 8px; border: 1px solid #E5EAF0; }
+  .tumblr-tag { display: inline-block; background: #EAF2FC; color: #19457D; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; width: fit-content; }
+  .tumblr-note { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--ink); white-space: pre-wrap; }
+  .tumblr-date { font-size: 12px; color: var(--muted); margin-top: auto; }
+
+  /* Mode 3: Vintage Staycation Gazette Digital Newsletter */
+  .gazette-paper { background: #FFFDF7; border: 2px solid #3C342A; border-radius: 6px; padding: 24px 22px; color: #241F1A; box-shadow: 0 4px 14px rgba(36,31,26,.08); }
+  .gazette-masthead { text-align: center; border-top: 4px double #3C342A; border-bottom: 4px double #3C342A; padding: 12px 6px; margin-bottom: 16px; }
+  .gazette-kicker { font-size: 12px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; color: #6B5B47; }
+  .gazette-title { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(26px, 5vw, 38px); margin: 4px 0; color: #1F1A14; line-height: 1.15; }
+  .gazette-sub { font-style: italic; font-size: 15.5px; color: #4A4035; margin: 4px 0 0; }
+  .gazette-highlights { background: #F5EFE0; border-left: 4px solid #8A5A2B; border-radius: 6px; padding: 12px 16px; margin: 14px 0 18px; }
+  .gazette-highlights h5 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #613D19; }
+  .gazette-highlights ul { margin: 0; padding-left: 18px; }
+  .gazette-highlights li { margin: 4px 0; font-size: 15px; }
+  .gazette-body p { font-family: Georgia, 'Times New Roman', serif; font-size: 16.5px; line-height: 1.7; margin: 0 0 12px; color: #241F1A; }
+  .gazette-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin: 18px 0; }
+  .gazette-photos figure { margin: 0; background: #fff; border: 1px solid #D8CEBC; padding: 6px; border-radius: 4px; }
+  .gazette-photos img { width: 100%; height: 150px; object-fit: cover; display: block; border-radius: 2px; }
+  .gazette-photos figcaption { font-size: 12.5px; color: #544A3D; margin-top: 4px; text-align: center; }
+  .gazette-signoff { margin-top: 16px; padding-top: 12px; border-top: 1px solid #CFC3AE; font-family: 'Caveat', cursive; font-size: 26px; color: #2B241C; }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   }
@@ -239,6 +294,15 @@
     .app-tabs, .skip-link, footer, .no-print { display: none !important; }
     body { background: #fff; }
     .card { box-shadow: none; }
+    body.printing-gazette #noBookingCard,
+    body.printing-gazette #activeBookingCard,
+    body.printing-gazette #intakeCard,
+    body.printing-gazette #diaryLoginCard,
+    body.printing-gazette .diary-header,
+    body.printing-gazette .diary-mode-bar,
+    body.printing-gazette #diaryPrintActions,
+    body.printing-gazette #view-my > .section-title { display: none !important; }
+    body.printing-gazette .gazette-paper { border: 2px solid #222; box-shadow: none; }
   }
 </style>
 </head>
@@ -254,7 +318,7 @@
     <div class="tab-row" role="tablist" aria-label="Choose a section">
       <button type="button" class="tab-btn" role="tab" id="tab-home" aria-controls="view-home" aria-selected="true">Home</button>
       <button type="button" class="tab-btn" role="tab" id="tab-book" aria-controls="view-book" aria-selected="false" tabindex="-1">Book</button>
-      <button type="button" class="tab-btn" role="tab" id="tab-my" aria-controls="view-my" aria-selected="false" tabindex="-1">My Booking <span id="savedBadge" class="tab-badge hidden" aria-label="(1 saved)">1</span></button>
+      <button type="button" class="tab-btn" role="tab" id="tab-my" aria-controls="view-my" aria-selected="false" tabindex="-1">My Stay &amp; Diary <span id="savedBadge" class="tab-badge hidden" aria-label="(1 saved)">1</span></button>
       <button type="button" class="tab-btn" role="tab" id="tab-share" aria-controls="view-share" aria-selected="false" tabindex="-1">Share &amp; Print</button>
     </div>
   </div>
@@ -369,6 +433,10 @@
       <summary>Will you send updates?</summary>
       <p>Absolutely. Written check-ins and daily pet photos, sent however you like best.</p>
     </details>
+    <details class="faq">
+      <summary>Can I book midday drop-ins or potty breaks if a date shows Booked or Held?</summary>
+      <p>Often, yes! Some staycation families are completely fine with me stepping out briefly for nearby midday potty breaks or 1-hour drop-in visits. If you just need daytime visits on a date that shows Booked or Held, please call, text, or email me to ask.</p>
+    </details>
 
     <h2 class="section-title" id="privacy">Privacy</h2>
     <div class="card">
@@ -411,10 +479,13 @@
           <ul class="legend" aria-label="Calendar key">
             <li><span class="key"></span>Open</li>
             <li><span class="key sel"></span>Your dates</li>
-            <li><span class="key held"></span>Held (dashed)</li>
-            <li><span class="key booked"></span>Booked (crossed out)</li>
+            <li><span class="key held"></span>Held (temp Meet &amp; Greet)</li>
+            <li><span class="key booked"></span>Booked (staycation)</li>
           </ul>
-          <div id="syncStatus" class="callout" role="status">Loading my calendar…</div>
+          <div class="callout peach" style="margin-top:12px;">
+            <strong>Just need midday potty breaks or drop-in visits?</strong> Some staycation clients are happy for me to step out briefly for day visits with other pets. If a date is marked <strong>Booked</strong> or <strong>Held</strong> and you only need potty breaks or drop-ins, please <a class="js-phone" href="tel:+12252834458">(225) 283-4458</a> or <a class="js-email" href="mailto:contact@tessdevillier.com">email me</a> to inquire!
+          </div>
+          <div id="syncStatus" class="callout" role="status">Loading my live calendar…</div>
         </div>
 
         <div class="card">
@@ -544,6 +615,20 @@
       <div id="mbStatusBanner" class="callout hidden" role="status" tabindex="-1"></div>
       <div id="mbMailActions" class="hidden" style="margin-top:10px;"></div>
 
+      <div id="mbCancelWrap" class="hidden" style="margin-top:12px;">
+        <button type="button" id="btnOpenCancel" class="btn btn-soft" style="border-color:#C95B4A;color:#8A2418;">Cancel my appointment / stay</button>
+        <div id="mbCancelPanel" class="callout warn hidden" style="margin-top:10px;">
+          <strong>Cancel this appointment?</strong>
+          <p id="mbCancelPolicyPreview" style="margin:6px 0 8px;font-size:14.5px;"></p>
+          <label for="mbCancelReason" style="margin-top:6px;">Optional note for Tess</label>
+          <input id="mbCancelReason" maxlength="480" placeholder="e.g., Trip rescheduled or plans changed" />
+          <div class="btn-row" style="margin-top:10px;">
+            <button type="button" id="btnSubmitCancel" class="btn btn-blue" style="background:#8A2418;">Confirm cancellation request</button>
+            <button type="button" id="btnKeepAppt" class="btn btn-soft">Keep my appointment</button>
+          </div>
+        </div>
+      </div>
+
       <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:14px;color:var(--muted);">
         <span id="mbCodeDisplay"></span>
         <button type="button" id="btnSwitchBooking" class="btn-soft" style="border-radius:10px;padding:8px 12px;font:700 14px 'Quicksand',sans-serif;cursor:pointer;">Use a different booking</button>
@@ -633,6 +718,42 @@
         <div id="intakeResult" class="callout hidden" tabindex="-1"></div>
       </form>
     </div>
+
+    <!-- Private Staycation Pet Diary & Digital Newsletter -->
+    <h2 class="section-title" style="margin-top:28px;">Live Pet Staycation Diary &amp; Newsletter</h2>
+
+    <div id="diaryLoginCard" class="card">
+      <h3>Unlock your pet's private Staycation Page</h3>
+      <p class="sub">When your trip starts, Tess texts you a private Staycation link &amp; access code. Log in here to follow live text updates, browse your pet's 2006 PetSpace / Tumblr scrapbook, and print your end-of-staycation Digital Newsletter.</p>
+      <div class="link-box">
+        <label class="sr-only" for="diaryCodeInput">Staycation Access Code</label>
+        <input id="diaryCodeInput" autocomplete="off" placeholder="Paste your private code (e.g., stay_...)" />
+        <button type="button" id="diaryUnlockBtn" class="btn btn-blue">Open Pet Diary</button>
+      </div>
+      <div id="diaryLoginError" class="callout warn hidden" role="alert" style="margin-top:10px;"></div>
+    </div>
+
+    <div id="diaryActiveCard" class="card hidden">
+      <div class="diary-header">
+        <div>
+          <span class="live-pill"><span class="live-dot" aria-hidden="true"></span> Live Staycation Feed</span>
+          <h3 id="diaryTitle" style="margin:8px 0 2px;">Pet Staycation Diary</h3>
+          <p id="diarySubtitle" class="sub" style="margin:0;"></p>
+        </div>
+        <button type="button" id="diaryLogoutBtn" class="btn-soft no-print" style="border-radius:10px;padding:8px 12px;font:700 14px 'Quicksand',sans-serif;cursor:pointer;min-height:44px;">Switch / Log out</button>
+      </div>
+
+      <div class="diary-mode-bar no-print" role="group" aria-label="Choose diary view style">
+        <button type="button" class="diary-mode-btn" id="diaryBtnTexts" data-diary-view="texts" aria-pressed="true">💬 Live Texts</button>
+        <button type="button" class="diary-mode-btn" id="diaryBtnPetspace" data-diary-view="petspace" aria-pressed="false">✨ 2006 PetSpace / Tumblr</button>
+        <button type="button" class="diary-mode-btn" id="diaryBtnGazette" data-diary-view="gazette" aria-pressed="false">📰 Staycation Newsletter</button>
+      </div>
+
+      <div id="diaryPausedNotice" class="callout warn hidden" role="status"></div>
+      <div id="diaryViewTexts"></div>
+      <div id="diaryViewPetspace" class="hidden"></div>
+      <div id="diaryViewGazette" class="hidden"></div>
+    </div>
   </section>
 
   <!-- ==================== SHARE & PRINT ==================== -->
@@ -715,7 +836,7 @@
 
     // Google Calendar: your "Tess Pet Sitting" calendar, shared as "See only free/busy".
     // Paste a Google API key (Calendar API enabled, restricted to tessdevillier.com) below.
-    // Until a key is added, the page falls back to the calendar your app keeps in Firebase.
+    // Until a key is added, the page syncs live with the calendar in your Android app via Firebase.
     googleCalendarId: "61743e14f146796d7d16275ace803f54bbe7f0f2c0e71e5a53174b2142d12e7f@group.calendar.google.com",
     googleCalendarApiKey: "",
     minBusyHours: 12,          // only calendar events this long (or longer) block a date
@@ -747,12 +868,12 @@
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyCiROIYnxEBFILafJHkpMdEF5ed97xn8lo",
     projectId: "junkdrawer-247ff",
-    appId: "1:147926436517:android:c22eae6c71dc6a0666db4c", // replace with a Web app ID when you register one
+    appId: "1:147926436517:android:c22eae6c71dc6a0666db4c",
     storageBucket: "junkdrawer-247ff.firebasestorage.app",
     messagingSenderId: "147926436517"
   };
   const DB_ID = "ai-studio-android-51f5a293-0e25-4852-887a-c97d312f47b0";
-  const OWNER_UID = "7OD8Rr9CotT5Owt1HgXrgp8dQpq1"; // the calendar your app updates
+  const OWNER_UID = "7OD8Rr9CotT5Owt1HgXrgp8dQpq1";
   const STORAGE_KEY = "tess_pet_booking_v3";
 
   /* ===================================================================== */
@@ -807,7 +928,7 @@
         <li>Included: 24/7 presence with minimal time away, feeding, walks, playtime, mail, plants, and daily photo updates.</li>
       </ul>
     </div>
-    <div class="card"><span class="price-tag">${money(P.dropIn)} per 1-hour visit</span><h3>Drop-in visits</h3><p style="margin:0;">Feeding, fresh water, a potty break or short walk, playtime, and a photo update.</p></div>
+    <div class="card"><span class="price-tag">${money(P.dropIn)} per 1-hour visit</span><h3>Drop-in visits &amp; potty breaks</h3><p style="margin:0;">Feeding, fresh water, a potty break or short walk, playtime, and a photo update. <em>Some staycation clients are okay with me stepping out for midday drop-ins — please inquire even on dates marked Booked!</em></p></div>
     <div class="card"><span class="price-tag">${money(P.dayCareHourly)}/hr · ${P.dayCareMinHours}-hour minimum (${money(P.dayCareHourly * P.dayCareMinHours)})</span><h3>One-day care</h3><p style="margin:0;">For workdays or travel days: several walks and potty breaks, medication if needed, and lots of company.</p></div>
     <div class="card"><span class="price-tag">From ${money(P.housePlantNight)}/night</span><h3>House &amp; plant sitting</h3><p style="margin:0;">No pets? I'll keep your home occupied, with mail, plants, trash day and security checks.</p></div>
     <div class="card"><span class="price-tag">Custom quote</span><h3>Outside Baton Rouge</h3><p style="margin:0;">Available for farther and out-of-state sits when my schedule allows. Travel costs are quoted up front.</p></div>`;
@@ -819,7 +940,10 @@
     updateSavedBadge();
   }
   let activeBooking = loadSavedBooking();
-  function updateSavedBadge() { $("savedBadge").classList.toggle("hidden", !activeBooking); }
+  function updateSavedBadge() {
+    const show = Boolean(activeBooking && activeBooking.status !== "CANCELLED_BY_SITTER" && activeBooking.status !== "CLIENT_DECLINED");
+    $("savedBadge").classList.toggle("hidden", !show);
+  }
   updateSavedBadge();
 
   /* ---------- Tabs (keyboard accessible) ---------- */
@@ -953,20 +1077,98 @@
     return fb;
   }
 
-  /* ---------- Calendar ---------- */
+  /* ---------- Live Real-Time Calendar & Booking Sync ---------- */
   let viewYear = now.getFullYear(), viewMonth = now.getMonth();
   let selStart = null, selEnd = null;
-  const busyDays = new Set();     // booked (Google Calendar or app calendar)
-  const heldDays = new Set();     // Meet & Greet holds
+  const googleBusyDays = new Set();
+  const appBusyDays = new Set();
+  const appHeldDays = new Set();
+  const liveHoldDocs = new Map();
+  const busyDays = new Set();     // merged booked dates (Google Calendar + app calendar)
+  const heldDays = new Set();     // merged Meet & Greet holds
   const loadedMonths = new Set();
   let calendarSource = "none";
+  let appCalLoaded = false, holdsLoaded = false, liveSyncStarted = false;
+  let unsubAppCal = null, unsubHolds = null;
   const calGrid = $("calGrid"), syncStatus = $("syncStatus"), selectedRangeBox = $("selectedRangeBox");
 
   function markInterval(startIso, endIso) {
     const s = new Date(startIso), e = new Date(endIso);
     if (!(e > s) || (e - s) < CONFIG.minBusyHours * 3600000) return;
     const a = localEpochOf(s), b = localEpochOf(new Date(e.getTime() - 1));
-    for (let d = a; d <= b; d++) busyDays.add(d);
+    for (let d = a; d <= b; d++) googleBusyDays.add(d);
+  }
+
+  function rebuildCalendarFromSources() {
+    busyDays.clear();
+    heldDays.clear();
+    googleBusyDays.forEach(d => busyDays.add(d));
+    appBusyDays.forEach(d => busyDays.add(d));
+    appHeldDays.forEach(d => { if (!busyDays.has(d)) heldDays.add(d); });
+    const nowMs = Date.now();
+    liveHoldDocs.forEach((x) => {
+      const live = (x.status === "HELD" || x.status === "CANCEL_DECLINED") && (!x.holdExpiresAtMs || x.holdExpiresAtMs > nowMs);
+      if (live) {
+        for (let d = x.startDateEpochDay; d <= x.endDateEpochDay; d++) {
+          if (!busyDays.has(d)) heldDays.add(d);
+        }
+      }
+    });
+    if (selStart !== null) {
+      const conflictEnd = selEnd !== null ? selEnd : selStart;
+      if (hasConflict(selStart, conflictEnd)) {
+        selStart = null; selEnd = null;
+        updateRangeDisplay();
+        selectedRangeBox.className = "callout warn";
+        selectedRangeBox.textContent = "Those dates were just updated on Tess's calendar. Please pick open dates.";
+      }
+    }
+    reconcileActiveBookingWithLiveSync();
+    renderMonth();
+  }
+
+  function rangeIsBooked(startEp, endEp) {
+    if (typeof startEp !== "number" || typeof endEp !== "number") return false;
+    for (let d = startEp; d <= endEp; d++) {
+      if (!busyDays.has(d)) return false;
+    }
+    return true;
+  }
+
+  function reconcileActiveBookingWithLiveSync() {
+    if (!activeBooking || !holdsLoaded) return;
+    const hold = liveHoldDocs.get(activeBooking.id);
+    const holdAlive = Boolean(hold && (hold.status === "HELD" || hold.status === "CANCEL_DECLINED") && (!hold.holdExpiresAtMs || hold.holdExpiresAtMs > Date.now()));
+    const preConfirmed = activeBooking.status === "MEET_GREET_HELD" || activeBooking.status === "CLIENT_WANTS_TO_BOOK" || activeBooking.status === "INFO_CARD_SUBMITTED";
+
+    if (activeBooking.status === "CANCEL_REQUESTED") {
+      if (hold && hold.status === "CANCEL_DECLINED") {
+        activeBooking.status = activeBooking.cancelPriorStatus || (appCalLoaded && rangeIsBooked(activeBooking.startDateEpochDay, activeBooking.endDateEpochDay) ? "CONFIRMED" : "MEET_GREET_HELD");
+        activeBooking.cancelDeclinedNotice = true;
+        saveLocalBooking(activeBooking);
+        renderMyBookingView();
+      } else if (!holdAlive && appCalLoaded && !rangeIsBooked(activeBooking.startDateEpochDay, activeBooking.endDateEpochDay)) {
+        activeBooking.status = "CLIENT_DECLINED";
+        activeBooking.cancelAcceptedBySitter = true;
+        saveLocalBooking(activeBooking);
+        renderMyBookingView();
+      }
+      return;
+    }
+
+    if (preConfirmed && !holdAlive) {
+      if (appCalLoaded && rangeIsBooked(activeBooking.startDateEpochDay, activeBooking.endDateEpochDay)) {
+        activeBooking.status = "CONFIRMED";
+      } else {
+        activeBooking.status = "CANCELLED_BY_SITTER";
+      }
+      saveLocalBooking(activeBooking);
+      renderMyBookingView();
+    } else if (activeBooking.status === "CONFIRMED" && appCalLoaded && !holdAlive && !rangeIsBooked(activeBooking.startDateEpochDay, activeBooking.endDateEpochDay)) {
+      activeBooking.status = "CANCELLED_BY_SITTER";
+      saveLocalBooking(activeBooking);
+      renderMyBookingView();
+    }
   }
 
   async function loadGoogleMonth(y, m) {
@@ -984,44 +1186,65 @@
     if (!cal || (cal.errors && cal.errors.length)) throw new Error("Google Calendar not shared as free/busy");
     (cal.busy || []).forEach(b => markInterval(b.start, b.end));
     loadedMonths.add(key);
+    rebuildCalendarFromSources();
   }
 
-  async function loadAppCalendar() {
-    const { fs, db } = await getDb();
-    const snap = await fs.getDoc(fs.doc(db, "public_calendars", OWNER_UID));
-    if (snap.exists()) {
-      for (const r of (snap.data().busyRanges || [])) {
-        for (let d = r.startDateEpochDay; d <= r.endDateEpochDay; d++) (r.status === "HELD" ? heldDays : busyDays).add(d);
-      }
-    }
-  }
-
-  async function loadHolds() {
-    const { fs, db } = await getDb();
-    const holds = await fs.getDocs(fs.collection(db, "public_calendars", OWNER_UID, "holds"));
-    heldDays.clear();
-    holds.forEach(h => {
-      const x = h.data();
-      const live = x.status === "HELD" && (!x.holdExpiresAtMs || x.holdExpiresAtMs > Date.now());
-      if (live) for (let d = x.startDateEpochDay; d <= x.endDateEpochDay; d++) heldDays.add(d);
-    });
-  }
-
-  async function loadCalendar() {
-    let googleOk = false, appOk = false, holdsOk = false;
-    if (CONFIG.googleCalendarApiKey) {
-      try { await loadGoogleMonth(viewYear, viewMonth); googleOk = true; calendarSource = "google"; } catch (e) { console.warn(e); }
-    }
-    if (!googleOk) { try { await loadAppCalendar(); appOk = true; calendarSource = "app"; } catch (e) { console.warn(e); } }
-    try { await loadHolds(); holdsOk = true; } catch (e) { console.warn(e); }
-    if (googleOk || appOk) {
+  function updateSyncBanner(ok, errorNote = "") {
+    if (ok) {
       syncStatus.className = "callout ok";
-      syncStatus.textContent = "Calendar is up to date. Tap open dates to plan your stay." + (holdsOk ? "" : " (Held dates couldn't load. I'll confirm your dates when we talk.)");
+      syncStatus.innerHTML = `<span class="live-dot" aria-hidden="true"></span><strong>Live calendar connected.</strong> Updates automatically whenever Tess confirms, holds, or cancels dates.` + (errorNote ? " " + escapeHtml(errorNote) : "");
     } else {
       syncStatus.className = "callout warn";
       syncStatus.innerHTML = `My calendar couldn't load right now. You can still send a request and I'll confirm your dates, or call or text <a href="tel:${CONFIG.phoneHref}">${CONFIG.phoneDisplay}</a>.`;
     }
-    renderMonth();
+  }
+
+  async function loadCalendar() {
+    let googleOk = false;
+    if (CONFIG.googleCalendarApiKey) {
+      try { await loadGoogleMonth(viewYear, viewMonth); googleOk = true; calendarSource = "google"; } catch (e) { console.warn(e); }
+    }
+    if (liveSyncStarted) {
+      rebuildCalendarFromSources();
+      return;
+    }
+    try {
+      const { fs, db } = await getDb();
+      liveSyncStarted = true;
+      unsubAppCal = fs.onSnapshot(fs.doc(db, "public_calendars", OWNER_UID), (snap) => {
+        appBusyDays.clear();
+        appHeldDays.clear();
+        if (snap.exists()) {
+          for (const r of (snap.data().busyRanges || [])) {
+            for (let d = r.startDateEpochDay; d <= r.endDateEpochDay; d++) {
+              (r.status === "HELD" ? appHeldDays : appBusyDays).add(d);
+            }
+          }
+        }
+        appCalLoaded = true;
+        if (!googleOk) calendarSource = "app";
+        rebuildCalendarFromSources();
+        updateSyncBanner(true);
+      }, (err) => {
+        console.warn("App calendar live listener:", err);
+        if (!googleOk) updateSyncBanner(false);
+      });
+
+      unsubHolds = fs.onSnapshot(fs.collection(db, "public_calendars", OWNER_UID, "holds"), (snap) => {
+        liveHoldDocs.clear();
+        snap.forEach(h => liveHoldDocs.set(h.id, h.data()));
+        holdsLoaded = true;
+        rebuildCalendarFromSources();
+        if (appCalLoaded || googleOk) updateSyncBanner(true);
+      }, (err) => {
+        console.warn("Holds live listener:", err);
+        if (appCalLoaded || googleOk) updateSyncBanner(true, "(Held dates couldn't load. I'll confirm your dates when we talk.)");
+      });
+    } catch (e) {
+      console.warn(e);
+      liveSyncStarted = false;
+      updateSyncBanner(googleOk);
+    }
   }
 
   const statusOf = (ep) => ep < todayEpoch ? "past" : busyDays.has(ep) ? "booked" : heldDays.has(ep) ? "held" : "open";
@@ -1184,33 +1407,157 @@
     }
   });
 
-  /* ---------- My Booking ---------- */
+  /* ---------- My Booking & Cancellation Policy Preview ---------- */
+  function describeCancellationPolicy(booking, atMs = Date.now()) {
+    if (!booking || typeof booking.startDateEpochDay !== "number") {
+      return "Tess will review your cancellation request and confirm whether a deposit refund applies.";
+    }
+    const cancelEp = localEpochOf(new Date(atMs));
+    const daysBefore = booking.startDateEpochDay - cancelEp;
+    const nights = Math.max(1, (booking.endDateEpochDay || booking.startDateEpochDay) - booking.startDateEpochDay);
+    const hasHoliday = holidayNightsIn(booking.startDateEpochDay, booking.endDateEpochDay || (booking.startDateEpochDay + 1)) > 0;
+    const prior = booking.cancelPriorStatus || booking.status;
+    if (prior !== "CONFIRMED" && prior !== "INFO_CARD_SUBMITTED") {
+      return "No deposit paid yet (Meet & Greet hold) — no refund needed. Once Tess accepts, your held dates reopen.";
+    }
+    if (hasHoliday) {
+      return "Holiday stay policy: deposit is non-refundable once paid (no refund needed; nothing more owed).";
+    }
+    if (daysBefore >= 14) {
+      return `Cancelled ${daysBefore} days early (14+ days) — Refund Needed: your deposit is eligible for a full refund or future stay credit once Tess confirms.`;
+    }
+    if (nights > 7) {
+      return `Cancelled ${Math.max(0, daysBefore)} day(s) before a ${nights}-night stay — Partial Refund Needed: Tess keeps 50% of the first 7 nights and refunds the rest of your deposit.`;
+    }
+    return `Cancelled ${Math.max(0, daysBefore)} day(s) before stay (<14 days) — No Refund Needed: deposit (50%) is kept per policy; nothing more is owed.`;
+  }
+
   function renderMyBookingView(openIntake = false) {
+    const card = $("activeBookingCard");
     if (!activeBooking) {
-      $("noBookingCard").classList.remove("hidden"); $("activeBookingCard").classList.add("hidden"); $("intakeCard").classList.add("hidden");
+      $("noBookingCard").classList.remove("hidden"); card.classList.add("hidden"); $("intakeCard").classList.add("hidden");
+      card.classList.remove("card-cancelled");
       return;
     }
-    $("noBookingCard").classList.add("hidden"); $("activeBookingCard").classList.remove("hidden");
+    const isCancelled = activeBooking.status === "CANCELLED_BY_SITTER" || activeBooking.status === "CLIENT_DECLINED";
+    const isCancelPending = activeBooking.status === "CANCEL_REQUESTED";
+    $("noBookingCard").classList.add("hidden"); card.classList.remove("hidden");
+    card.classList.toggle("card-cancelled", isCancelled);
     const range = activeBooking.startDateEpochDay ? `${fmtDay(activeBooking.startDateEpochDay)} – ${fmtDay(activeBooking.endDateEpochDay)}` : "Your requested stay";
-    $("mbHeadline").textContent = activeBooking.clientName ? `${activeBooking.clientName}'s stay` : "Your pet sitting booking";
+    const headlineBase = activeBooking.clientName ? `${activeBooking.clientName}'s stay` : "Your pet sitting booking";
+    const badgeHtml = isCancelled
+      ? `<span class="badge-cancelled">Cancelled</span>`
+      : isCancelPending
+        ? `<span class="badge-cancelled" style="background:#FFF3CD;color:#7A5300;border-color:#E5C158;">Cancellation Pending</span>`
+        : "";
+    $("mbHeadline").innerHTML = escapeHtml(headlineBase) + badgeHtml;
     $("mbDetails").textContent = `Dates: ${range}` + (activeBooking.meetGreetLabel ? ` · Meet & Greet: ${activeBooking.meetGreetLabel}` : "") +
       (activeBooking.holdExpiresAtMs && activeBooking.status === "MEET_GREET_HELD" ? ` · Held until ${new Date(activeBooking.holdExpiresAtMs).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : "");
     $("mbCodeDisplay").textContent = `Booking ID: ${activeBooking.id}`;
     if (activeBooking.homeAddress && !$("inAddress").value) $("inAddress").value = activeBooking.homeAddress;
 
     const banner = $("mbStatusBanner");
-    if (activeBooking.status === "CLIENT_DECLINED") {
+    const cancelWrap = $("mbCancelWrap");
+    $("mbCancelPanel").classList.add("hidden");
+    $("mbMailActions").classList.add("hidden");
+
+    const canRequestCancel = !isCancelled && !isCancelPending;
+    cancelWrap.classList.toggle("hidden", !canRequestCancel);
+    if (canRequestCancel) {
+      $("mbCancelPolicyPreview").textContent = describeCancellationPolicy(activeBooking);
+    }
+
+    if (isCancelPending) {
       $("mbDecisionBox").classList.add("hidden"); $("intakeCard").classList.add("hidden");
-      banner.className = "callout ok"; banner.innerHTML = "<strong>Thanks for letting me know!</strong> Your held dates are back on my calendar. I hope to see you and your pets another time.";
+      const when = activeBooking.clientCancelledAtMillis
+        ? new Date(activeBooking.clientCancelledAtMillis).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })
+        : "just now";
+      banner.className = "callout warn";
+      banner.innerHTML = `<strong>Cancellation requested on ${escapeHtml(when)} — awaiting Tess's confirmation.</strong><br/>${escapeHtml(describeCancellationPolicy(activeBooking, activeBooking.clientCancelledAtMillis || Date.now()))}<br/><span style="font-size:13.5px;">This page updates automatically as soon as Tess accepts or declines in her app.</span>`;
+    } else if (activeBooking.status === "CANCELLED_BY_SITTER") {
+      $("mbDecisionBox").classList.add("hidden"); $("intakeCard").classList.add("hidden");
+      banner.className = "callout";
+      banner.innerHTML = `<strong>Cancelled — Dates Released.</strong> This request was removed or updated by Tess, so those dates have been released back to the calendar. Need new dates? Tap below to start a fresh request, or call/text <a href="tel:${CONFIG.phoneHref}">${CONFIG.phoneDisplay}</a>.`;
+      $("mbMailActions").innerHTML = `<button type="button" id="btnClearCancelled" class="btn btn-blue">Clear &amp; pick new dates</button>`;
+      $("mbMailActions").classList.remove("hidden");
+      $("btnClearCancelled").onclick = () => { activeBooking = null; saveLocalBooking(null); renderMyBookingView(); showTab("book", { focus: false }); };
+    } else if (activeBooking.status === "CONFIRMED") {
+      $("mbDecisionBox").classList.add("hidden"); $("intakeCard").classList.add("hidden");
+      banner.className = "callout ok";
+      banner.innerHTML = (activeBooking.cancelDeclinedNotice ? "<strong>Cancellation declined by Tess — your stay remains active!</strong> Call or text Tess if you still need to adjust dates.<br/>" : "") +
+        "<strong>Staycation Confirmed!</strong> Your dates are officially locked in on Tess's calendar. Have a wonderful trip — daily pet photos coming your way!";
+    } else if (activeBooking.status === "CLIENT_DECLINED") {
+      $("mbDecisionBox").classList.add("hidden"); $("intakeCard").classList.add("hidden");
+      banner.className = "callout";
+      banner.innerHTML = `<strong>Cancellation Accepted — Dates Released.</strong> Your dates are back on Tess's calendar. ${escapeHtml(describeCancellationPolicy(activeBooking, activeBooking.clientCancelledAtMillis || Date.now()))}`;
+      $("mbMailActions").innerHTML = `<button type="button" id="btnClearClientCancel" class="btn btn-blue">Clear &amp; pick new dates</button>`;
+      $("mbMailActions").classList.remove("hidden");
+      $("btnClearClientCancel").onclick = () => { activeBooking = null; saveLocalBooking(null); renderMyBookingView(); showTab("book", { focus: false }); };
     } else if (activeBooking.status === "INFO_CARD_SUBMITTED") {
       $("mbDecisionBox").classList.add("hidden"); $("intakeCard").classList.add("hidden");
-      banner.className = "callout ok"; banner.innerHTML = `<strong>Pet care card received!</strong> I have everything I need. Your dates are confirmed once your ${CONFIG.depositPct}% deposit is received. Have a wonderful trip!`;
+      banner.className = "callout ok";
+      banner.innerHTML = (activeBooking.cancelDeclinedNotice ? "<strong>Cancellation declined by Tess — your stay remains active!</strong><br/>" : "") +
+        `<strong>Pet care card received!</strong> I have everything I need. Your dates are confirmed once your ${CONFIG.depositPct}% deposit is received. Have a wonderful trip!`;
     } else {
-      $("mbDecisionBox").classList.remove("hidden"); banner.className = "callout hidden";
+      $("mbDecisionBox").classList.remove("hidden");
+      if (activeBooking.cancelDeclinedNotice) {
+        banner.className = "callout ok";
+        banner.innerHTML = "<strong>Cancellation declined by Tess — your appointment stays held!</strong> Call or text Tess if you need to adjust.";
+      } else {
+        banner.className = "callout hidden";
+      }
       $("intakeCard").classList.toggle("hidden", !(openIntake || activeBooking.status === "CLIENT_WANTS_TO_BOOK"));
       return;
     }
   }
+
+  $("btnOpenCancel").onclick = () => {
+    $("mbCancelPolicyPreview").textContent = describeCancellationPolicy(activeBooking);
+    $("mbCancelPanel").classList.remove("hidden");
+    $("mbCancelReason").focus();
+  };
+  $("btnKeepAppt").onclick = () => { $("mbCancelPanel").classList.add("hidden"); };
+
+  async function submitClientCancellationRequest(reasonText) {
+    if (!activeBooking) return;
+    const btn = $("btnSubmitCancel"), b1 = $("btnBookMe"), b2 = $("btnMaybeNext"), banner = $("mbStatusBanner");
+    btn.disabled = b1.disabled = b2.disabled = true;
+    btn.textContent = "Sending cancellation to Tess…";
+    try {
+      const { fs, db } = await getDb();
+      const cancelMs = Date.now();
+      const priorStatus = activeBooking.status || "MEET_GREET_HELD";
+      const cleanReason = (reasonText || "").trim().slice(0, 480) || "Cancelled by client on website";
+      await fs.updateDoc(fs.doc(db, "public_booking_requests", activeBooking.id), {
+        status: "CANCEL_REQUESTED",
+        clientCancelledAtMillis: cancelMs,
+        clientCancelReason: cleanReason,
+        cancelPriorStatus: priorStatus,
+        cancelResolution: "PENDING",
+        clientResponseNote: "Client requested cancellation on " + new Date(cancelMs).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }),
+        tokenProof: activeBooking.token,
+        updatedAt: fs.serverTimestamp()
+      });
+      activeBooking.cancelPriorStatus = priorStatus;
+      activeBooking.clientCancelledAtMillis = cancelMs;
+      activeBooking.cancelDeclinedNotice = false;
+      activeBooking.status = "CANCEL_REQUESTED";
+      saveLocalBooking(activeBooking);
+      $("mbCancelReason").value = "";
+      renderMyBookingView();
+      banner.focus();
+    } catch (err) {
+      console.error(err);
+      banner.className = "callout warn";
+      banner.innerHTML = `Could not submit cancellation right now. Please text or call <a href="tel:${CONFIG.phoneHref}">${CONFIG.phoneDisplay}</a> or email <a href="mailto:${CONFIG.contactEmail}">${CONFIG.contactEmail}</a>.`;
+      banner.focus();
+    } finally {
+      btn.disabled = b1.disabled = b2.disabled = false;
+      btn.textContent = "Confirm cancellation request";
+    }
+  }
+
+  $("btnSubmitCancel").onclick = () => submitClientCancellationRequest($("mbCancelReason").value);
 
   $("btnSwitchBooking").onclick = () => { activeBooking = null; saveLocalBooking(null); renderMyBookingView(); $("lookupId").focus(); };
   $("lookupBtn").onclick = () => {
@@ -1222,34 +1569,25 @@
 
   async function handleClientDecision(isBook) {
     if (!activeBooking) return;
+    if (!isBook) {
+      await submitClientCancellationRequest("Client tapped Maybe next time");
+      return;
+    }
     const b1 = $("btnBookMe"), b2 = $("btnMaybeNext"), banner = $("mbStatusBanner");
     b1.disabled = b2.disabled = true;
     try {
       const { fs, db } = await getDb();
-      const batch = fs.writeBatch(db);
-      batch.update(fs.doc(db, "public_booking_requests", activeBooking.id), {
-        status: isBook ? "CLIENT_WANTS_TO_BOOK" : "CLIENT_DECLINED",
-        clientResponseNote: isBook ? "Client tapped Book Me! after Meet & Greet" : "Client tapped Maybe next time",
+      await fs.updateDoc(fs.doc(db, "public_booking_requests", activeBooking.id), {
+        status: "CLIENT_WANTS_TO_BOOK",
+        clientResponseNote: "Client tapped Book Me! after Meet & Greet",
         tokenProof: activeBooking.token, updatedAt: fs.serverTimestamp()
       });
-      if (!isBook) batch.update(fs.doc(db, "public_calendars", OWNER_UID, "holds", activeBooking.id), { status: "RELEASED", updatedAt: fs.serverTimestamp() });
-      await batch.commit();
-
-      if (!isBook) {
-        activeBooking.status = "CLIENT_DECLINED"; saveLocalBooking(activeBooking); renderMyBookingView();
-        const mailto = `mailto:${CONFIG.contactEmail}?subject=${encodeURIComponent("Maybe next time")}&body=${encodeURIComponent("Hi Tess, I picked Maybe next time. Thanks for holding the dates!")}`;
-        $("mbMailActions").innerHTML = `<a class="btn btn-soft" href="${mailto}">Optional: send Tess a quick note</a>`;
-        $("mbMailActions").classList.remove("hidden");
-        banner.focus();
-        loadCalendar();
-      } else {
-        activeBooking.status = "CLIENT_WANTS_TO_BOOK"; saveLocalBooking(activeBooking);
-        $("stepChip3").classList.add("done");
-        renderMyBookingView(true);
-        banner.className = "callout ok";
-        banner.innerHTML = "<strong>Yay! I've been notified that you tapped Book Me!</strong> Please fill out your pet care card below.";
-        $("intakeCard").scrollIntoView({ block: "start" }); $("inAddress").focus({ preventScroll: true });
-      }
+      activeBooking.status = "CLIENT_WANTS_TO_BOOK"; saveLocalBooking(activeBooking);
+      $("stepChip3").classList.add("done");
+      renderMyBookingView(true);
+      banner.className = "callout ok";
+      banner.innerHTML = "<strong>Yay! I've been notified that you tapped Book Me!</strong> Please fill out your pet care card below.";
+      $("intakeCard").scrollIntoView({ block: "start" }); $("inAddress").focus({ preventScroll: true });
     } catch (err) {
       console.error(err);
       banner.className = "callout warn"; banner.setAttribute("role", "alert");
@@ -1409,10 +1747,239 @@
     }
   };
 
+  /* ---------- Private Staycation Pet Diary, 2006 PetSpace/Tumblr & Digital Newsletter ---------- */
+  const DIARY_KEY = "tess_staycation_portal_v1";
+  let activePortalCode = (() => { try { return localStorage.getItem(DIARY_KEY) || ""; } catch { return ""; } })();
+  let activePortalData = null;
+  let activePortalEntries = [];
+  let activeDiaryView = "texts";
+  let unsubPortal = null, unsubPortalEntries = null;
+
+  const TAG_META = {
+    UPDATE: { emoji: "💬", label: "Check-In" },
+    WALK: { emoji: "🐾", label: "Walk" },
+    MEAL: { emoji: "🥣", label: "Mealtime" },
+    NAP: { emoji: "💤", label: "Nap Attack" },
+    MEDS: { emoji: "💊", label: "Meds Given" },
+    PLAY: { emoji: "🎾", label: "Playtime" },
+    SILLY: { emoji: "✨", label: "Silly Moment" }
+  };
+
+  function fmtEntryTime(ms) {
+    if (!ms) return "Just now";
+    try {
+      return new Date(ms).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    } catch { return ""; }
+  }
+
+  function setDiaryViewMode(modeName) {
+    activeDiaryView = modeName;
+    ["texts", "petspace", "gazette"].forEach(m => {
+      const btn = $(m === "texts" ? "diaryBtnTexts" : m === "petspace" ? "diaryBtnPetspace" : "diaryBtnGazette");
+      const pane = $(m === "texts" ? "diaryViewTexts" : m === "petspace" ? "diaryViewPetspace" : "diaryViewGazette");
+      const on = m === modeName;
+      if (btn) btn.setAttribute("aria-pressed", String(on));
+      if (pane) pane.classList.toggle("hidden", !on);
+    });
+  }
+
+  document.querySelectorAll("[data-diary-view]").forEach(btn => {
+    btn.addEventListener("click", () => setDiaryViewMode(btn.dataset.diaryView));
+  });
+
+  function renderStaycationPortal() {
+    const p = activePortalData;
+    if (!p) return;
+    $("diaryTitle").textContent = `${p.petNames || "Your Pet"}'s Staycation`;
+    $("diarySubtitle").textContent = `${p.clientName || "Pet Parent"} · ${p.dateRangeLabel || "Current Stay"}`;
+
+    const chronological = activePortalEntries.slice().sort((a, b) => (a.sentAtMillis || 0) - (b.sentAtMillis || 0));
+    const newestFirst = chronological.slice().reverse();
+
+    // 1. Live Texts view
+    if (!chronological.length) {
+      $("diaryViewTexts").innerHTML = `<div class="callout">Tess just opened <strong>${escapeHtml(p.petNames || "your pet")}'s</strong> private Staycation Page! Live text updates and photos will pop in right here as soon as she sends the first check-in.</div>`;
+    } else {
+      $("diaryViewTexts").innerHTML = `<div class="sms-thread">${chronological.map(e => {
+        const tm = TAG_META[e.tag] || TAG_META.UPDATE;
+        const photoHtml = e.photoDataUrl
+          ? `<figure class="sms-photo"><img src="${escapeHtml(e.photoDataUrl)}" alt="${escapeHtml(e.photoCaption || (p.petNames + " staycation photo"))}" loading="lazy" />${e.photoCaption ? `<figcaption>${escapeHtml(e.photoCaption)}</figcaption>` : ""}</figure>`
+          : "";
+        return `<div class="sms-row"><div class="sms-bubble">
+          <div class="sms-meta"><span>${tm.emoji} ${escapeHtml(tm.label)}</span><span>·</span><span>${escapeHtml(fmtEntryTime(e.sentAtMillis))}</span></div>
+          <p class="sms-text">${escapeHtml(e.message || "")}</p>
+          ${photoHtml}
+        </div></div>`;
+      }).join("")}</div>`;
+    }
+
+    // 2. 2006 PetSpace / Tumblr Scrapbook view
+    const songHtml = p.favoriteSong
+      ? `<div class="petspace-stat"><strong>🎵 Staycation Song</strong><span>${escapeHtml(p.favoriteSong)}</span></div>`
+      : "";
+    const postsHtml = newestFirst.length
+      ? `<div class="tumblr-grid">${newestFirst.map(e => {
+          const tm = TAG_META[e.tag] || TAG_META.UPDATE;
+          const img = e.photoDataUrl ? `<img src="${escapeHtml(e.photoDataUrl)}" alt="${escapeHtml(e.photoCaption || "Staycation scrapbook photo")}" loading="lazy" />` : "";
+          const cap = e.photoCaption ? `<div style="font-family:'Caveat',cursive;font-size:20px;color:#3B342B;">${escapeHtml(e.photoCaption)}</div>` : "";
+          return `<article class="tumblr-post">
+            <span class="tumblr-tag">${tm.emoji} ${escapeHtml(tm.label)}</span>
+            ${img}${cap}
+            <p class="tumblr-note">${escapeHtml(e.message || "")}</p>
+            <div class="tumblr-date">${escapeHtml(fmtEntryTime(e.sentAtMillis))}</div>
+          </article>`;
+        }).join("")}</div>`
+      : `<p class="sub" style="margin-top:12px;">Scrapbook photos and journal notes from Tess will appear here live!</p>`;
+
+    $("diaryViewPetspace").innerHTML = `
+      <div class="petspace-shell">
+        <div class="petspace-banner">
+          <h4>${escapeHtml(p.petNames || "Pet")}'s PetSpace</h4>
+          <span class="petspace-online">★ ONLINE NOW! ★</span>
+        </div>
+        <div class="petspace-profile">
+          <div class="petspace-stat"><strong>Currently Doing</strong><span>${escapeHtml(p.currentlyDoing || "Living their best staycation life")}</span></div>
+          <div class="petspace-stat"><strong>Current Mood</strong><span>${escapeHtml(p.petMood || "Cozy & Pampered")}</span></div>
+          ${songHtml}
+        </div>
+        ${postsHtml}
+      </div>`;
+
+    // 3. Vintage Staycation Gazette Digital Newsletter view
+    const photoEntries = chronological.filter(e => e.photoDataUrl);
+    if (!p.newsletterPublished) {
+      $("diaryViewGazette").innerHTML = `
+        <div class="gazette-paper">
+          <div class="gazette-masthead">
+            <div class="gazette-kicker">Special Keepsake Edition · Coming Soon</div>
+            <h4 class="gazette-title">The ${escapeHtml(p.petNames || "Pet")} Gazette</h4>
+            <p class="gazette-sub">${escapeHtml(p.dateRangeLabel || "Current Staycation")}</p>
+          </div>
+          <p class="sub" style="text-align:center;font-size:15.5px;">Tess is gathering all of <strong>${escapeHtml(p.petNames || "your pet")}'s</strong> cutest photos and check-ins! At the end of the staycation, she'll press publish and your printable keepsake Digital Newsletter will appear right here.</p>
+        </div>`;
+    } else {
+      const paragraphs = String(p.newsletterBody || "").split(/\n+/).map(s => s.trim()).filter(Boolean);
+      const highlights = Array.isArray(p.newsletterHighlights) ? p.newsletterHighlights.filter(Boolean) : [];
+      const hlHtml = highlights.length
+        ? `<div class="gazette-highlights"><h5>Staycation Highlights &amp; Superlatives</h5><ul>${highlights.map(h => `<li>${escapeHtml(h)}</li>`).join("")}</ul></div>`
+        : "";
+      const galleryHtml = photoEntries.length
+        ? `<div class="gazette-photos">${photoEntries.slice(0, 8).map(e => `<figure><img src="${escapeHtml(e.photoDataUrl)}" alt="${escapeHtml(e.photoCaption || "Staycation photo")}" loading="lazy" />${e.photoCaption ? `<figcaption>${escapeHtml(e.photoCaption)}</figcaption>` : ""}</figure>`).join("")}</div>`
+        : "";
+      $("diaryViewGazette").innerHTML = `
+        <div id="diaryPrintActions" class="no-print" style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btnPrintGazette" class="btn btn-blue" style="margin:0;width:auto;">🖨️ Print / Save Keepsake PDF</button>
+        </div>
+        <article class="gazette-paper">
+          <div class="gazette-masthead">
+            <div class="gazette-kicker">Tess Does Housesitting · Official Staycation Edition · ${escapeHtml(p.dateRangeLabel || "")}</div>
+            <h4 class="gazette-title">${escapeHtml(p.newsletterTitle || ("The " + (p.petNames || "Pet") + " Gazette"))}</h4>
+            ${p.newsletterSubtitle ? `<p class="gazette-sub">${escapeHtml(p.newsletterSubtitle)}</p>` : ""}
+          </div>
+          ${hlHtml}
+          <div class="gazette-body">${paragraphs.map(par => `<p>${escapeHtml(par)}</p>`).join("")}</div>
+          ${galleryHtml}
+          <div class="gazette-signoff">${escapeHtml(p.newsletterSignoff || ("With lots of belly rubs & love, Tess"))}</div>
+        </article>`;
+      $("btnPrintGazette").onclick = () => {
+        document.body.classList.add("printing-gazette");
+        window.print();
+        setTimeout(() => document.body.classList.remove("printing-gazette"), 500);
+      };
+    }
+  }
+
+  function disconnectStaycationPortal(clearSaved = false) {
+    if (unsubPortal) { try { unsubPortal(); } catch {} unsubPortal = null; }
+    if (unsubPortalEntries) { try { unsubPortalEntries(); } catch {} unsubPortalEntries = null; }
+    activePortalData = null;
+    activePortalEntries = [];
+    if (clearSaved) {
+      activePortalCode = "";
+      try { localStorage.removeItem(DIARY_KEY); } catch {}
+    }
+    $("diaryActiveCard").classList.add("hidden");
+    $("diaryLoginCard").classList.remove("hidden");
+  }
+
+  async function openStaycationPortal(code, { userInitiated = false } = {}) {
+    const clean = (code || "").trim();
+    const errBox = $("diaryLoginError");
+    errBox.classList.add("hidden");
+    if (clean.length < 28) {
+      if (userInitiated) {
+        errBox.textContent = "Please paste the full private Staycation Access Code Tess sent you (starts with stay_).";
+        errBox.classList.remove("hidden");
+      }
+      return;
+    }
+    disconnectStaycationPortal(false);
+    try {
+      const { fs, db } = await getDb();
+      const portalRef = fs.doc(db, "staycation_portals", clean);
+      let initializedTheme = false;
+
+      unsubPortal = fs.onSnapshot(portalRef, (snap) => {
+        if (!snap.exists() || snap.data()?.published === false) {
+          activePortalData = null;
+          $("diaryActiveCard").classList.remove("hidden");
+          $("diaryLoginCard").classList.add("hidden");
+          $("diaryPausedNotice").textContent = "This Staycation Page is currently paused or not found. Double-check your code or text Tess!";
+          $("diaryPausedNotice").classList.remove("hidden");
+          $("diaryViewTexts").innerHTML = "";
+          $("diaryViewPetspace").innerHTML = "";
+          $("diaryViewGazette").innerHTML = "";
+          return;
+        }
+        $("diaryPausedNotice").classList.add("hidden");
+        activePortalData = { id: snap.id, ...snap.data() };
+        activePortalCode = clean;
+        try { localStorage.setItem(DIARY_KEY, clean); } catch {}
+        $("diaryLoginCard").classList.add("hidden");
+        $("diaryActiveCard").classList.remove("hidden");
+
+        if (!initializedTheme) {
+          initializedTheme = true;
+          if (activePortalData.newsletterPublished) setDiaryViewMode("gazette");
+          else if (activePortalData.theme === "PETSPACE_2006" || activePortalData.theme === "TUMBLR_ZINE") setDiaryViewMode("petspace");
+          else setDiaryViewMode("texts");
+        }
+        renderStaycationPortal();
+      }, (err) => {
+        console.warn("Staycation portal error:", err);
+        disconnectStaycationPortal(false);
+        errBox.textContent = "Could not open this Staycation Page — it may be paused or the code may be incorrect.";
+        errBox.classList.remove("hidden");
+      });
+
+      const entriesRef = fs.collection(db, "staycation_portals", clean, "entries");
+      unsubPortalEntries = fs.onSnapshot(entriesRef, (snap) => {
+        activePortalEntries = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderStaycationPortal();
+      }, () => { /* handled by portal listener */ });
+    } catch (e) {
+      console.error(e);
+      if (userInitiated) {
+        errBox.textContent = "Could not connect right now. Please try again in a moment.";
+        errBox.classList.remove("hidden");
+      }
+    }
+  }
+
+  $("diaryUnlockBtn").onclick = () => openStaycationPortal($("diaryCodeInput").value, { userInitiated: true });
+  $("diaryLogoutBtn").onclick = () => {
+    disconnectStaycationPortal(true);
+    $("diaryCodeInput").value = "";
+  };
+
   /* ---------- Links from Tess's emails & starting tab ---------- */
   const params = new URLSearchParams(location.search);
-  const mode = params.get("mode") || "", reqIdParam = params.get("id") || "", tokenParam = params.get("t") || "", actionParam = params.get("action") || "";
-  if ((mode === "intake" || mode === "respond") && reqIdParam && tokenParam) {
+  const mode = params.get("mode") || "", reqIdParam = params.get("id") || "", tokenParam = params.get("t") || "", actionParam = params.get("action") || "", portalParam = params.get("p") || "";
+  if (mode === "diary" && portalParam) {
+    try { history.replaceState(null, "", location.pathname + "#my"); } catch {}   // strip private capability code from browser URL
+    showTab("my", { keepUrl: true, focus: false });
+    openStaycationPortal(portalParam, { userInitiated: true });
+  } else if ((mode === "intake" || mode === "respond") && reqIdParam && tokenParam) {
     if (!activeBooking || activeBooking.id !== reqIdParam) { activeBooking = { id: reqIdParam, token: tokenParam, status: "MEET_GREET_HELD" }; saveLocalBooking(activeBooking); }
     try { history.replaceState(null, "", location.pathname + "#my"); } catch {}   // keep the passcode out of history
     showTab("my", { keepUrl: true, focus: false });
@@ -1420,9 +1987,12 @@
     else handleClientDecision(actionParam === "book");
   } else {
     const h = (location.hash || "").replace("#", "");
-    const map = { book: "book", my: "my", mybooking: "my", share: "share", print: "share" };
+    const map = { book: "book", my: "my", mybooking: "my", diary: "my", share: "share", print: "share" };
     if (map[h]) showTab(map[h], { keepUrl: true, focus: false });
     else if (["policies", "privacy", "accessibility", "prices"].includes(h)) showTab("home", { anchor: h, keepUrl: true });
+  }
+  if (activePortalCode && !(mode === "diary" && portalParam)) {
+    openStaycationPortal(activePortalCode, { userInitiated: false });
   }
 
   loadCalendar();
