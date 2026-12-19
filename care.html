@@ -486,6 +486,11 @@
             <strong>Just need midday potty breaks or drop-in visits?</strong> Some staycation clients are happy for me to step out briefly for day visits with other pets. If a date is marked <strong>Booked</strong> or <strong>Held</strong> and you only need potty breaks or drop-ins, please <a class="js-phone" href="tel:+12252834458">(225) 283-4458</a> or <a class="js-email" href="mailto:contact@tessdevillier.com">email me</a> to inquire!
           </div>
           <div id="syncStatus" class="callout" role="status">Loading my live calendar…</div>
+          <details style="margin-top:10px;border:1px solid var(--border);border-radius:12px;padding:8px 12px;background:#FDFBF7;">
+            <summary style="cursor:pointer;font-weight:700;font-size:14px;color:var(--ink);">View Tess's Google Calendar schedule</summary>
+            <p class="sub" style="margin:6px 0 8px;font-size:13px;">Synced with Tess's app and Google Calendar (Central Time). <a href="https://calendar.google.com/calendar/embed?src=61743e14f146796d7d16275ace803f54bbe7f0f2c0e71e5a53174b2142d12e7f%40group.calendar.google.com&amp;ctz=America%2FChicago" target="_blank" rel="noopener">Open in Google Calendar ↗</a></p>
+            <iframe title="Tess Pet Sitting Google Calendar" loading="lazy" src="https://calendar.google.com/calendar/embed?src=61743e14f146796d7d16275ace803f54bbe7f0f2c0e71e5a53174b2142d12e7f%40group.calendar.google.com&amp;ctz=America%2FChicago&amp;showTitle=0&amp;showPrint=0&amp;showTabs=0&amp;showCalendars=0" style="border:0;width:100%;height:360px;border-radius:8px;background:#fff;"></iframe>
+          </details>
         </div>
 
         <div class="card">
@@ -940,8 +945,12 @@
     updateSavedBadge();
   }
   let activeBooking = loadSavedBooking();
+  const CANCELLED_STATUSES = new Set([
+    "CANCELLED_BY_SITTER", "CLIENT_DECLINED", "CANCELLED_REFUND_PENDING",
+    "CANCELLED_REFUNDED", "CANCELLED_CREDIT", "CANCELLED_DEPOSIT_KEPT", "CANCELLED_NO_REFUND"
+  ]);
   function updateSavedBadge() {
-    const show = Boolean(activeBooking && activeBooking.status !== "CANCELLED_BY_SITTER" && activeBooking.status !== "CLIENT_DECLINED");
+    const show = Boolean(activeBooking && !CANCELLED_STATUSES.has(activeBooking.status));
     $("savedBadge").classList.toggle("hidden", !show);
   }
   updateSavedBadge();
@@ -1138,11 +1147,21 @@
   function reconcileActiveBookingWithLiveSync() {
     if (!activeBooking || !holdsLoaded) return;
     const hold = liveHoldDocs.get(activeBooking.id);
-    const holdAlive = Boolean(hold && (hold.status === "HELD" || hold.status === "CANCEL_DECLINED") && (!hold.holdExpiresAtMs || hold.holdExpiresAtMs > Date.now()));
+    const holdStatus = hold ? hold.status : null;
+    const holdAlive = Boolean(hold && (holdStatus === "HELD" || holdStatus === "CANCEL_DECLINED") && (!hold.holdExpiresAtMs || hold.holdExpiresAtMs > Date.now()));
     const preConfirmed = activeBooking.status === "MEET_GREET_HELD" || activeBooking.status === "CLIENT_WANTS_TO_BOOK" || activeBooking.status === "INFO_CARD_SUBMITTED";
 
+    // Live exact settlement status written by Tess's app (works for CANCEL_REQUESTED and live updates from REFUND_PENDING -> REFUNDED)
+    if (holdStatus && CANCELLED_STATUSES.has(holdStatus) && activeBooking.status !== holdStatus) {
+      activeBooking.status = holdStatus;
+      activeBooking.cancelAcceptedBySitter = true;
+      saveLocalBooking(activeBooking);
+      renderMyBookingView();
+      return;
+    }
+
     if (activeBooking.status === "CANCEL_REQUESTED") {
-      if (hold && hold.status === "CANCEL_DECLINED") {
+      if (holdStatus === "CANCEL_DECLINED") {
         activeBooking.status = activeBooking.cancelPriorStatus || (appCalLoaded && rangeIsBooked(activeBooking.startDateEpochDay, activeBooking.endDateEpochDay) ? "CONFIRMED" : "MEET_GREET_HELD");
         activeBooking.cancelDeclinedNotice = true;
         saveLocalBooking(activeBooking);
@@ -1439,14 +1458,23 @@
       card.classList.remove("card-cancelled");
       return;
     }
-    const isCancelled = activeBooking.status === "CANCELLED_BY_SITTER" || activeBooking.status === "CLIENT_DECLINED";
+    const isCancelled = CANCELLED_STATUSES.has(activeBooking.status);
     const isCancelPending = activeBooking.status === "CANCEL_REQUESTED";
     $("noBookingCard").classList.add("hidden"); card.classList.remove("hidden");
     card.classList.toggle("card-cancelled", isCancelled);
     const range = activeBooking.startDateEpochDay ? `${fmtDay(activeBooking.startDateEpochDay)} – ${fmtDay(activeBooking.endDateEpochDay)}` : "Your requested stay";
     const headlineBase = activeBooking.clientName ? `${activeBooking.clientName}'s stay` : "Your pet sitting booking";
+    const cancelBadgeLabel = {
+      CANCELLED_REFUND_PENDING: "Cancelled · Refund Pending",
+      CANCELLED_REFUNDED: "Cancelled · Refunded",
+      CANCELLED_CREDIT: "Cancelled · Future Credit",
+      CANCELLED_DEPOSIT_KEPT: "Cancelled · Deposit Kept",
+      CANCELLED_NO_REFUND: "Cancelled · No Refund",
+      CANCELLED_BY_SITTER: "Cancelled",
+      CLIENT_DECLINED: "Cancelled"
+    }[activeBooking.status] || "Cancelled";
     const badgeHtml = isCancelled
-      ? `<span class="badge-cancelled">Cancelled</span>`
+      ? `<span class="badge-cancelled">${escapeHtml(cancelBadgeLabel)}</span>`
       : isCancelPending
         ? `<span class="badge-cancelled" style="background:#FFF3CD;color:#7A5300;border-color:#E5C158;">Cancellation Pending</span>`
         : "";
@@ -1473,7 +1501,7 @@
         ? new Date(activeBooking.clientCancelledAtMillis).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })
         : "just now";
       banner.className = "callout warn";
-      banner.innerHTML = `<strong>Cancellation requested on ${escapeHtml(when)} — awaiting Tess's confirmation.</strong><br/>${escapeHtml(describeCancellationPolicy(activeBooking, activeBooking.clientCancelledAtMillis || Date.now()))}<br/><span style="font-size:13.5px;">This page updates automatically as soon as Tess accepts or declines in her app.</span>`;
+      banner.innerHTML = `<strong>Cancellation requested on ${escapeHtml(when)} — awaiting Tess's confirmation.</strong><br/>${escapeHtml(describeCancellationPolicy(activeBooking, activeBooking.clientCancelledAtMillis || Date.now()))}<br/><span style="font-size:13.5px;">This page updates automatically as soon as Tess approves or declines in her app.</span>`;
     } else if (activeBooking.status === "CANCELLED_BY_SITTER") {
       $("mbDecisionBox").classList.add("hidden"); $("intakeCard").classList.add("hidden");
       banner.className = "callout";
@@ -1481,18 +1509,26 @@
       $("mbMailActions").innerHTML = `<button type="button" id="btnClearCancelled" class="btn btn-blue">Clear &amp; pick new dates</button>`;
       $("mbMailActions").classList.remove("hidden");
       $("btnClearCancelled").onclick = () => { activeBooking = null; saveLocalBooking(null); renderMyBookingView(); showTab("book", { focus: false }); };
+    } else if (isCancelled) {
+      $("mbDecisionBox").classList.add("hidden"); $("intakeCard").classList.add("hidden");
+      const detailText = {
+        CANCELLED_REFUND_PENDING: "Your cancellation is approved and your dates are reopened. Tess is processing your deposit refund and will update this status to Refunded as soon as it is sent.",
+        CANCELLED_REFUNDED: "Your cancellation is complete, your dates have been released, and Tess has confirmed your refund was sent.",
+        CANCELLED_CREDIT: "Your cancellation is complete, your dates have been released, and your deposit has been saved as a credit toward a future stay.",
+        CANCELLED_DEPOSIT_KEPT: "Your cancellation is complete and your dates have been released. Per policy, the deposit is kept and nothing further is owed.",
+        CANCELLED_NO_REFUND: "Your cancellation is complete and your dates have been released (no deposit paid / no refund needed).",
+        CLIENT_DECLINED: "Your dates are back on Tess's calendar. " + describeCancellationPolicy(activeBooking, activeBooking.clientCancelledAtMillis || Date.now())
+      }[activeBooking.status] || "Your cancellation has been processed and your dates are reopened.";
+      banner.className = activeBooking.status === "CANCELLED_REFUND_PENDING" ? "callout warn" : "callout";
+      banner.innerHTML = `<strong>${escapeHtml(cancelBadgeLabel)} — Dates Released.</strong> ${escapeHtml(detailText)}`;
+      $("mbMailActions").innerHTML = `<button type="button" id="btnClearClientCancel" class="btn btn-blue">Clear &amp; pick new dates</button>`;
+      $("mbMailActions").classList.remove("hidden");
+      $("btnClearClientCancel").onclick = () => { activeBooking = null; saveLocalBooking(null); renderMyBookingView(); showTab("book", { focus: false }); };
     } else if (activeBooking.status === "CONFIRMED") {
       $("mbDecisionBox").classList.add("hidden"); $("intakeCard").classList.add("hidden");
       banner.className = "callout ok";
       banner.innerHTML = (activeBooking.cancelDeclinedNotice ? "<strong>Cancellation declined by Tess — your stay remains active!</strong> Call or text Tess if you still need to adjust dates.<br/>" : "") +
         "<strong>Staycation Confirmed!</strong> Your dates are officially locked in on Tess's calendar. Have a wonderful trip — daily pet photos coming your way!";
-    } else if (activeBooking.status === "CLIENT_DECLINED") {
-      $("mbDecisionBox").classList.add("hidden"); $("intakeCard").classList.add("hidden");
-      banner.className = "callout";
-      banner.innerHTML = `<strong>Cancellation Accepted — Dates Released.</strong> Your dates are back on Tess's calendar. ${escapeHtml(describeCancellationPolicy(activeBooking, activeBooking.clientCancelledAtMillis || Date.now()))}`;
-      $("mbMailActions").innerHTML = `<button type="button" id="btnClearClientCancel" class="btn btn-blue">Clear &amp; pick new dates</button>`;
-      $("mbMailActions").classList.remove("hidden");
-      $("btnClearClientCancel").onclick = () => { activeBooking = null; saveLocalBooking(null); renderMyBookingView(); showTab("book", { focus: false }); };
     } else if (activeBooking.status === "INFO_CARD_SUBMITTED") {
       $("mbDecisionBox").classList.add("hidden"); $("intakeCard").classList.add("hidden");
       banner.className = "callout ok";
